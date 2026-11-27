@@ -174,8 +174,6 @@ nav.top button[aria-current="true"]{color:var(--marinho);border-bottom-color:var
 .modal{position:fixed;inset:0;z-index:40;background:rgba(30,27,46,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
 .mbox{background:var(--sup-el);border-radius:20px;border-top:6px solid var(--laranja);box-shadow:0 10px 40px rgba(0,0,0,.3);padding:20px;width:100%;max-width:620px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .mbox h3{font:800 22px var(--display);color:var(--marinho);margin:0}
-.emeta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}.emeta dt{color:var(--tinta-suave);font-weight:700}.emeta dd{margin:0;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
-textarea{font:15px var(--body);color:var(--tinta);background:var(--campo);border:1px solid var(--borda);border-radius:10px;padding:9px 11px;resize:vertical;width:100%}
 input[type=range]{accent-color:var(--laranja);width:100%}
 </style>
 
@@ -403,14 +401,11 @@ input[type=range]{accent-color:var(--laranja);width:100%}
 </div>
 <div class="big" id="big" hidden><div class="btns" style="justify-content:space-between"><span style="color:#fff;font-weight:800">Prancha A3 · role para navegar</span><button class="btn" type="button" id="bBigX">Fechar</button></div><div class="sc" id="bigSc"></div></div>
 <div class="modal" id="emit" hidden role="dialog" aria-modal="true" aria-labelledby="emTit"><div class="mbox">
-  <h3 id="emTit">Emitir projeto para revisão</h3>
-  <p class="hint" style="margin:0">Envia por e-mail a prancha A3 desta revisão e a ART ao engenheiro responsável, com cópia para o e-mail que você informar. Os PDFs vão só no e-mail: o projeto registra o envio e os dados da revisão.</p>
-  <dl class="emeta"><dt>Para</dt><dd id="emEng">jvbrabo@outlook.com</dd><dt>Assunto</dt><dd id="emAss"></dd></dl>
-  <label class="f" for="emCc">Seu e-mail (cópia)<input type="email" id="emCc" autocomplete="email" placeholder="analista@empresa.com.br"></label>
-  <label class="f" for="emMsg">Mensagem (opcional)<textarea id="emMsg" rows="3" maxlength="1000"></textarea></label>
-  <div><b style="font-size:14px">Anexos</b><ul class="files" id="emAnx" style="margin-top:6px"></ul></div>
+  <h3 id="emTit">Emitir projeto</h3>
+  <p class="hint" style="margin:0">Registra a revisão no projeto e baixa os PDFs para você enviar. Nenhum PDF fica guardado: a prancha desta revisão pode ser gerada de novo pelo histórico a partir dos dados registrados.</p>
+  <div><b style="font-size:14px">Arquivos</b><ul class="files" id="emAnx" style="margin-top:6px"></ul></div>
   <div id="emSt"></div>
-  <div class="btns"><button class="btn" type="button" id="emEnv">Enviar para revisão</button><button class="btn ghost" type="button" id="emSo">Só registrar a revisão e baixar o PDF</button><button class="btn ghost" type="button" id="emX">Cancelar</button></div>
+  <div class="btns"><button class="btn" type="button" id="emOk">Emitir e baixar</button><button class="btn ghost" type="button" id="emX">Cancelar</button></div>
 </div></div>
 <div class="toast" id="toast" hidden></div>
 <script>window.GDU_WEB=1;</script>
@@ -1387,52 +1382,30 @@ const busy=(b,on,t)=>{b.disabled=on;if(on){b.dataset.t=b.textContent;b.textConte
 $('#bSvg').onclick=()=>salvarArquivo(nomeArq('svg'),new Blob([LAST.svg],{type:'image/svg+xml'}));
 $('#bPng').onclick=async e=>{const b=e.currentTarget;busy(b,true,'Gerando…');try{const c=await raster(4961);const bl=await new Promise(r=>c.toBlob(r,'image/png'));await salvarArquivo(nomeArq('png'),bl)}catch(x){toast('Falha ao gerar a imagem.')}busy(b,false)};
 $('#bPdf').onclick=async e=>{const b=e.currentTarget;if(!window.jspdf){toast('A biblioteca de PDF não carregou. Use PNG ou SVG.');return}busy(b,true,'Gerando PDF…');try{await salvarArquivo(nomeArq('pdf'),await pdfBlob())}catch(x){toast('Falha ao gerar o PDF.')}busy(b,false)};
-/* ================= Emitir projeto: e-mail ao engenheiro (prancha + ART), cópia para a analista ================= */
-const EMAIL_ENG='jvbrabo@outlook.com';
-const nomeProj=()=>(S&&S.cli&&S.cli.nome||P&&P.nome||'').trim();
-const assunto=()=>`${(S.prancha.empresa||'').trim()||'(empresa)'} - Projeto Para Revisão - ${nomeProj()||'(projeto)'}`;
-function artEmissao(){if(ART.assinada)return{nome:ART.assinada.nome,blob:ART.assinada.blob,ok:true};if(ART.bytes)return{nome:ART.nome||'ART.pdf',blob:new Blob([ART.bytes],{type:'application/pdf'}),ok:false};return null}
+/* ================= Emitir projeto: registra a revisão e baixa prancha + ART assinada (a analista envia por conta própria) ================= */
+function artEmissao(){if(ART.assinada)return{nome:ART.assinada.nome,blob:ART.assinada.blob,ok:true};if(ART.bytes)return{nome:ART.nome||'ART.pdf',ok:false};return null}
 function emitUI(){
-  $('#emEng').textContent=EMAIL_ENG;$('#emAss').textContent=assunto();
-  const a=artEmissao(),nNo=R.checks.filter(c=>c.st===false).length,web=!!window.GDU_WEB&&ST.mode==='db';
+  const a=artEmissao(),nNo=R.checks.filter(c=>c.st===false).length;
   $('#emAnx').innerHTML=`<li><span><b>Prancha A3 · rev. ${esc(S.prancha.rev.n||'—')}</b><br><span class="d">${esc(nomeArq('pdf','Prancha_rev'+(S.prancha.rev.n||'00')))} · montada agora a partir dos dados</span></span></li>`+
-    (a?`<li><span><b>${a.ok?'ART assinada':'ART sem assinatura do RT'}</b><br><span class="d">${esc(a.nome)}</span></span>${a.ok?'':'<span class="pill w">assine na aba ART</span>'}</li>`
-      :`<li><span><b>ART</b><br><span class="d">não anexada nesta sessão</span></span><button class="btn ghost" type="button" id="emIrArt">Ir para a aba ART</button></li>`);
+    (a&&a.ok?`<li><span><b>ART assinada</b><br><span class="d">${esc(a.nome)}</span></span></li>`
+      :`<li><span><b>ART</b><br><span class="d">${a?'anexada, ainda sem assinatura':'não anexada nesta sessão'}</span></span><button class="btn ghost" type="button" id="emIrArt">Ir para a aba ART</button></li>`);
   const msgs=[];
-  if(!a)msgs.push(stLine('no','Falta a ART','A ART não fica guardada: anexe e assine o PDF da ART na aba ART antes de emitir.'));
-  else if(!a.ok)msgs.push(stLine('no','ART sem assinatura','A ART anexada ainda não foi assinada. Assine na aba ART; o e-mail leva a versão assinada.'));
-  if(!(S.prancha.empresa||'').trim())msgs.push(stLine('no','Falta a empresa','Preencha “Empresa” na etapa da prancha: ela entra no assunto do e-mail.'));
-  if(!nomeProj())msgs.push(stLine('no','Falta o nome do projeto','Preencha o nome do cliente/titular: ele entra no assunto do e-mail.'));
-  if(nNo)msgs.push(stLine('','Atenção',`${nNo} verificação(ões) da prancha não atende(m). O engenheiro vai revisar com isso apontado.`));
-  if(!web)msgs.push(stLine('','Só na versão web','O envio por e-mail funciona no link do gerador (Cloudflare). Aqui dá para registrar a revisão e baixar o PDF.'));
+  if(!a||!a.ok)msgs.push(stLine('','Sem ART assinada','Só a prancha será baixada. Para baixar junto a ART assinada, anexe e assine na aba ART (ela não fica guardada).'));
+  if(nNo)msgs.push(stLine('no','Atenção',`${nNo} verificação(ões) da prancha não atende(m).`));
   $('#emSt').innerHTML=msgs.join('');
-  $('#emEnv').disabled=!web||!a||!a.ok||!(S.prancha.empresa||'').trim()||!nomeProj();
   const ir=$('#emIrArt');if(ir)ir.onclick=()=>{fecharEmit();setTab('art')};
 }
-function abrirEmit(){if(!window.jspdf){toast('A biblioteca de PDF não carregou.');return}
-  try{$('#emCc').value=LS.get('gdu-email-analista','')||''}catch(e){}emitUI();$('#emit').hidden=false;$('#emCc').focus({preventScroll:true})}
+function abrirEmit(){if(!window.jspdf){toast('A biblioteca de PDF não carregou.');return}emitUI();$('#emit').hidden=false;$('#emOk').focus({preventScroll:true})}
 function fecharEmit(){$('#emit').hidden=true}
 $('#bEmit').onclick=abrirEmit;$('#emX').onclick=fecharEmit;
 $('#emit').addEventListener('click',e=>{if(e.target===$('#emit'))fecharEmit()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#emit').hidden)fecharEmit()});
-function registrarRevisao(extra){P.arquivos=(P.arquivos||[]).concat([Object.assign({tipo:'prancha',nome:nomeArq('pdf','Prancha_rev'+(S.prancha.rev.n||'00')),em:agora(),por:ST.me||null,rev:S.prancha.rev.n||'',dados:clone(S)},extra||{})]);P.st_prancha='emitida'}
-$('#emSo').onclick=async e=>{const b=e.currentTarget;busy(b,true,'Gerando…');
-  try{const bl=await pdfBlob(),fn=nomeArq('pdf','Prancha_rev'+(S.prancha.rev.n||'00'));registrarRevisao();logAdd(`Prancha emitida (rev. ${S.prancha.rev.n||'—'})`);await salvar();renderHist();fecharEmit();await salvarArquivo(fn,bl)}
+$('#emOk').onclick=async e=>{const b=e.currentTarget;busy(b,true,'Gerando…');
+  try{const a=artEmissao(),fn=nomeArq('pdf','Prancha_rev'+(S.prancha.rev.n||'00')),bl=await pdfBlob();
+    P.arquivos=(P.arquivos||[]).concat([{tipo:'prancha',nome:fn,em:agora(),por:ST.me||null,rev:S.prancha.rev.n||'',dados:clone(S)}]);P.st_prancha='emitida';
+    logAdd(`Projeto emitido (rev. ${S.prancha.rev.n||'—'}${a&&a.ok?', com '+a.nome:', sem ART assinada'})`);await salvar();renderHist();fecharEmit();
+    await salvarArquivo(fn,bl);if(a&&a.ok)await salvarArquivo(a.nome,a.blob)}
   catch(x){toast('Não foi possível emitir: '+(x&&x.code||x&&x.message||x))}busy(b,false)};
-$('#emEnv').onclick=async e=>{const b=e.currentTarget,cc=$('#emCc').value.trim();
-  if(!/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]{2,}$/.test(cc)){$('#emSt').innerHTML=stLine('no','E-mail','Informe um e-mail válido para a cópia.');$('#emCc').focus();return}
-  const a=artEmissao();if(!a||!a.ok){emitUI();return}
-  LS.set('gdu-email-analista',cc);busy(b,true,'Gerando a prancha…');
-  try{const fn=nomeArq('pdf','Prancha_rev'+(S.prancha.rev.n||'00')),pr=await pdfBlob();
-    const b64=async bl=>(await blobToDataURL(bl)).split(',')[1];
-    b.textContent='Enviando…';
-    const r=await fetch('/api/emitir',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({projeto_id:PID,empresa:S.prancha.empresa,projeto:nomeProj(),para_analista:cc,mensagem:$('#emMsg').value,anexos:[{nome:fn,base64:await b64(pr)},{nome:a.nome,base64:await b64(a.blob)}]})});
-    const j=await r.json().catch(()=>({}));if(r.status===401){location.href='/entrar';return}if(!r.ok)throw new Error(j.erro||('HTTP '+r.status));
-    registrarRevisao({enviado_para:j.para,assunto:j.assunto});
-    logAdd(`Projeto enviado para revisão (rev. ${S.prancha.rev.n||'—'}, prancha + ${a.nome}) para ${(j.para||[]).join(', ')}`);await salvar();renderHist();
-    $('#emMsg').value='';fecharEmit();toast('Enviado para '+(j.para||[]).join(' e ')+'.')}
-  catch(x){$('#emSt').innerHTML=stLine('no','Não enviado',esc(x&&x.message||x))}
-  busy(b,false)};
 $('#bBig').onclick=()=>{$('#bigSc').innerHTML=LAST.svg;$('#big').hidden=false;$('#bBigX').focus({preventScroll:true})};
 $('#bBigX').onclick=()=>{$('#big').hidden=true;$('#bigSc').innerHTML=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#big').hidden)$('#bBigX').click()});
@@ -1442,7 +1415,7 @@ $('#bExOk').onclick=()=>{S.exemplo=false;marcaSujo();render()};
 /* Nenhum PDF fica guardado: a prancha de cada revisão é remontada a partir dos dados registrados na emissão; a ART só vale na sessão em que foi anexada */
 function linhaArq(a,i){const t={prancha:'Prancha A3','art-orig':'ART anexada','art-assinada':'ART assinada'}[a.tipo]||a.tipo;
   const acao=a.tipo==='prancha'&&a.dados?`<button class="btn ghost" type="button" data-f="${i}">Gerar PDF desta revisão</button>`:a.url?`<button class="btn ghost" type="button" data-f="${i}">Baixar</button>`:'<span class="hint">PDF não guardado</span>';
-  return `<li><span><b>${t}${a.rev?' · rev. '+esc(a.rev):''}</b><br><span class="d">${esc(a.nome||'')} · ${brDT(a.em)} · ${esc(nome(a.por))}${a.pagina?' · pág. '+a.pagina:''}${a.enviado_para?' · e-mail para '+esc(a.enviado_para.join(', ')):''}</span></span>${acao}</li>`}
+  return `<li><span><b>${t}${a.rev?' · rev. '+esc(a.rev):''}</b><br><span class="d">${esc(a.nome||'')} · ${brDT(a.em)} · ${esc(nome(a.por))}${a.pagina?' · pág. '+a.pagina:''}</span></span>${acao}</li>`}
 async function pdfRevisao(a){const s=normaliza(clone(a.dados));
   const lb={inv:id=>(s.invSnap&&s.invSnap.id===id?s.invSnap:INVMAP.get(id))||null,mod:id=>(s.modSnap&&s.modSnap.id===id?s.modSnap:MODMAP.get(id))||null};
   let mapa='';if(s.mapa&&s.mapa.url){mapa=S&&S.mapa&&S.mapa.url===s.mapa.url&&IM.mapa?IM.mapa:await blobToDataURL(await store.blob(s.mapa))}

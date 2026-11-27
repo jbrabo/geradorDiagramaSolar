@@ -41,15 +41,3 @@ CREATE TABLE IF NOT EXISTS docs (
   atualizado_em  TEXT NOT NULL,
   atualizado_por INTEGER REFERENCES tokens(id)
 );
-
-CREATE TABLE IF NOT EXISTS envios (             -- registro dos e-mails "Projeto Para Revisão" (sem os PDFs)
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  projeto_id TEXT,
-  token_id   INTEGER REFERENCES tokens(id),
-  em         TEXT NOT NULL,
-  para       TEXT NOT NULL,
-  assunto    TEXT NOT NULL,
-  anexos     TEXT,
-  resend_id  TEXT
-);
-CREATE INDEX IF NOT EXISTS ix_envios_projeto ON envios (projeto_id, em);

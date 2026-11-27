@@ -6,9 +6,9 @@ Mesmo esquema do Radar Contrafluxo: o gerador fica num link próprio, só abre c
 
 | Item | Onde | Observação |
 |---|---|---|
-| Tokens, entradas, projetos, base de equipamentos, envios de e-mail | Banco **D1** (`DB`) | Projetos excluídos vão para a lixeira (restaura em `/admin/`) |
+| Tokens, entradas, projetos, base de equipamentos | Banco **D1** (`DB`) | Projetos excluídos vão para a lixeira (restaura em `/admin/`) |
 | Vista do local (mapa) e logo da empresa | **KV** (`ARQ`) | Só imagens PNG, JPEG e WebP |
-| Pranchas em PDF e ART | **Não ficam guardadas** | A prancha é remontada a partir dos dados do projeto; cada emissão registra os dados da revisão. A ART é anexada e assinada na sessão e segue no e-mail |
+| Pranchas em PDF e ART | **Não ficam guardadas** | A prancha é remontada a partir dos dados do projeto; cada emissão registra os dados da revisão. A ART é anexada e assinada na sessão e baixada junto com a prancha ao emitir |
 
 ## Passo a passo (painel do Cloudflare)
 
@@ -22,21 +22,13 @@ Mesmo esquema do Radar Contrafluxo: o gerador fica num link próprio, só abre c
    - **Variables and Secrets** (tipo *Secret*):
      - `SESSION_SECRET`: texto aleatório com 32 caracteres ou mais (não use o mesmo do Radar).
      - `ADMIN_SENHA`: senha do painel `/admin/`, 12 caracteres ou mais.
-     - `RESEND_API_KEY`: chave da conta Resend (passo 6).
-     - `EMAIL_DE`: remetente, ex.: `Projetos Brabo Energias <projetos@SEU-DOMINIO>`.
-     - `EMAIL_ENGENHEIRO` (opcional): padrão `jvbrabo@outlook.com`.
    - Faça um novo deploy (*Deployments → Retry deployment*) para as ligações valerem.
-6. **E-mail (Resend)**: crie a conta em resend.com, em *Domains* adicione o domínio do remetente e cadastre no DNS os registros que o Resend mostrar (SPF/DKIM). Sem domínio verificado o Resend só entrega para o e-mail dono da conta, e a cópia da analista falha. Em *API Keys* gere a chave e coloque em `RESEND_API_KEY`.
-7. **Proteção extra do /admin/ (recomendado)**: *Zero Trust → Access → Applications*, proteja `SEU-PROJETO.pages.dev/admin*` e `/api/admin/*` liberando só o seu e-mail.
-8. **Primeiro acesso**: abra `https://SEU-PROJETO.pages.dev/admin/`, entre com `ADMIN_SENHA`, gere um token para cada analista e envie o link `/entrar#t=…`.
+6. **Proteção extra do /admin/ (recomendado)**: *Zero Trust → Access → Applications*, proteja `SEU-PROJETO.pages.dev/admin*` e `/api/admin/*` liberando só o seu e-mail.
+7. **Primeiro acesso**: abra `https://SEU-PROJETO.pages.dev/admin/`, entre com `ADMIN_SENHA`, gere um token para cada analista e envie o link `/entrar#t=…`.
 
-## Emitir projeto (e-mail)
+## Emitir projeto
 
-Botão **Emitir projeto** no diagrama:
-- **Para**: engenheiro (`EMAIL_ENGENHEIRO`) e o e-mail que a analista digita (fica lembrado no navegador dela; a resposta do e-mail vai para ela).
-- **Assunto**: `EMPRESA - Projeto Para Revisão - NOME DO PROJETO` (empresa = campo “Empresa” da prancha; projeto = nome do cliente/titular).
-- **Anexos**: a prancha A3 em PDF gerada na hora e a ART assinada na sessão. Sem ART assinada o envio fica bloqueado.
-- O projeto registra a revisão (com os dados para remontar o PDF depois), quem enviou, para quem e quando. A tabela `envios` guarda o registro, sem os PDFs.
+Botão **Emitir projeto** no diagrama: registra a revisão no projeto (com os dados para remontar a prancha depois) e baixa a prancha A3 em PDF e, se assinada nesta sessão, a ART assinada. O envio ao engenheiro é feito pela analista, manualmente.
 
 ## Segurança
 
