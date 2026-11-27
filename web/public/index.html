@@ -1,0 +1,1569 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body>
+<title>Gerador de Diagrama Unifilar</title>
+<meta name="google" content="notranslate">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: formulário em etapas numeradas (ordem de operação) à esquerda, prancha A3 viva à direita, fixa ao rolar. Identidade Brabo Energias. */
+:root{
+  --laranja:#E8661C;--laranja-escuro:#C24E0E;--laranja-texto:#B4500F;--banana:#F6C33E;--creme:#F8EDC9;--marinho:#2B2F6B;
+  --sup:#FFFBF0;--sup-el:#FFFFFF;--tinta:#1E1B2E;--tinta-suave:#6B5E52;--ok:#1F7A4D;--alerta:#B3261E;--atencao:#8A5A00;
+  --borda:rgba(43,47,107,.16);--sombra:0 4px 0 rgba(43,47,107,.18);--sobre-laranja:#1E1B2E;--sobre-marinho:#FFFFFF;--campo:#FFFFFF;
+  --display:"Baloo 2","Trebuchet MS",sans-serif;--body:"Nunito","Segoe UI",Arial,sans-serif;--mono:"JetBrains Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--laranja:#F28A4A;--laranja-escuro:#E8661C;--laranja-texto:#F28A4A;--banana:#F6C33E;--creme:#24264A;--marinho:#C9CEFF;
+  --sup:#16172E;--sup-el:#1F2140;--tinta:#F8EDC9;--tinta-suave:#B9AE9C;--ok:#5FD39A;--alerta:#FF8A80;--atencao:#F6C33E;--borda:rgba(201,206,255,.18);--sombra:0 4px 0 rgba(0,0,0,.35);--sobre-marinho:#16172E;--campo:#16172E;color-scheme:dark}}
+:root[data-theme="dark"]{--laranja:#F28A4A;--laranja-escuro:#E8661C;--laranja-texto:#F28A4A;--banana:#F6C33E;--creme:#24264A;--marinho:#C9CEFF;
+  --sup:#16172E;--sup-el:#1F2140;--tinta:#F8EDC9;--tinta-suave:#B9AE9C;--ok:#5FD39A;--alerta:#FF8A80;--atencao:#F6C33E;--borda:rgba(201,206,255,.18);--sombra:0 4px 0 rgba(0,0,0,.35);--sobre-marinho:#16172E;--campo:#16172E;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--sup);color:var(--tinta);font:16px/1.5 var(--body)}
+.wrap{max-width:1600px;margin:0 auto;padding-block:18px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:3px solid var(--laranja);margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.brand .logo{width:170px;height:auto;flex:none}
+.brand h1{font:800 clamp(26px,3.4vw,36px)/1.05 var(--display);color:var(--marinho);margin:0;text-wrap:balance}
+.brand p{margin:4px 0 0;color:var(--tinta-suave);font-size:14px;max-width:70ch}
+.grid{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--sup-el);border:1px solid var(--borda);border-radius:16px;margin-bottom:14px;box-shadow:var(--sombra)}
+.step>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px}
+.step>summary::-webkit-details-marker{display:none}
+.step>summary .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--laranja);color:var(--sobre-laranja);font:800 16px/30px var(--display);text-align:center}
+.step>summary h2{font:700 20px/1.2 var(--display);color:var(--marinho);margin:0;flex:1}
+.step>summary .st{font:700 12px var(--body);border-radius:999px;padding:2px 10px}
+.st.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.st.pend{background:color-mix(in srgb,var(--banana) 30%,transparent);color:var(--atencao)}
+.st.err{background:color-mix(in srgb,var(--alerta) 14%,transparent);color:var(--alerta)}
+.body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font:700 13px/1.3 var(--body);color:var(--tinta-suave);min-width:0}
+input[type=text],input[type=number],select{font:600 15px var(--body);color:var(--tinta);background:var(--campo);border:1px solid var(--borda);border-radius:8px;padding:8px 10px;min-width:0;width:100%}
+input.mono{font-family:var(--mono);font-size:14px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--banana);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin:0;min-width:0}
+.seg legend{font:700 13px var(--body);color:var(--tinta-suave);margin-bottom:6px;padding:0}
+.seg label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--borda);border-radius:999px;padding:6px 12px;font:700 14px var(--body);cursor:pointer;background:var(--campo)}
+.seg label:has(input:checked){background:var(--marinho);color:var(--sobre-marinho);border-color:var(--marinho)}
+.seg input{accent-color:var(--laranja)}
+.btn{font:800 14px var(--body);border-radius:16px;padding:9px 16px;cursor:pointer;border:2px solid var(--laranja-escuro);background:var(--laranja);color:var(--sobre-laranja);display:inline-flex;align-items:center;gap:6px;box-shadow:var(--sombra);text-decoration:none}
+.btn:hover{background:var(--laranja-escuro);color:#fff}
+.btn.ghost{background:transparent;color:var(--marinho);border-color:var(--marinho);box-shadow:none}
+.btn.ghost:hover{background:var(--creme);color:var(--marinho)}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.hint{font-size:13px;color:var(--tinta-suave);margin:0}
+.warn{font-size:13px;margin:0;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--banana) 26%,transparent);color:var(--tinta)}
+.mapbox{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--borda);background:#2a2d3a;height:340px;touch-action:none}
+.mapbox canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.mapctl button{width:34px;height:34px;border-radius:8px;border:1px solid rgba(0,0,0,.25);background:#fff;color:#2B2F6B;font:800 18px var(--body);cursor:pointer}
+.mapnote{position:absolute;left:10px;bottom:10px;right:10px;background:rgba(255,255,255,.94);color:#1E1B2E;border-radius:8px;padding:8px 10px;font-size:12.5px}
+.coords{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 12px;margin:0;font-size:13px}
+.coords dt{color:var(--tinta-suave);font-weight:700}.coords dd{margin:0;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+@media (max-width:520px){.coords{grid-template-columns:auto 1fr}}
+.drop{border:2px dashed var(--borda);border-radius:12px;padding:12px;text-align:center;font-size:13px;color:var(--tinta-suave)}
+.drop.on{border-color:var(--laranja);background:color-mix(in srgb,var(--laranja) 8%,transparent)}
+.thumb{max-width:100%;border-radius:8px;border:1px solid var(--borda)}
+.eq{border:1px solid var(--borda);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--creme) 45%,var(--sup-el))}
+.eq h3{font:700 15px var(--display);color:var(--marinho);margin:0 0 6px}
+.eq dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px 14px;margin:0;font-size:13px}
+.eq dl div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--borda)}
+.eq dt{color:var(--tinta-suave)}.eq dd{margin:0;font-family:var(--mono);font-size:12.5px;text-align:right}
+.src{font-size:12px;color:var(--tinta-suave);margin:6px 0 0}
+.mppt{display:grid;grid-template-columns:76px 1fr 1fr 1fr;gap:8px;align-items:end}
+.mppt .lb{font:800 14px var(--display);color:var(--marinho);padding-bottom:8px}
+.mppt .res{font:12.5px/1.3 var(--mono);color:var(--tinta-suave);padding-bottom:6px}
+@media (max-width:520px){.mppt{grid-template-columns:64px 1fr 1fr}.mppt .res{grid-column:1/-1}}
+.preview{position:sticky;top:max(12px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:12px;min-width:0}
+.sheet{background:#fff;border-radius:12px;border:1px solid var(--borda);box-shadow:var(--sombra);overflow:hidden;aspect-ratio:420/297;max-width:100%}
+.sheet svg{display:block;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.kpis{display:flex;flex-wrap:wrap;gap:8px}
+.kpi{background:var(--sup-el);border:1px solid var(--borda);border-radius:12px;padding:6px 12px;min-width:110px}
+.kpi b{display:block;font:600 18px var(--mono);color:var(--marinho)}.kpi span{font:700 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-suave)}
+.checks{background:var(--sup-el);border:1px solid var(--borda);border-radius:16px;padding:12px 14px;max-height:340px;overflow:auto}
+.checks h3{font:700 17px var(--display);color:var(--marinho);margin:0 0 6px}
+.checks ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.checks li{display:grid;grid-template-columns:92px 1fr;gap:8px;align-items:start}
+.tag{font:800 10.5px var(--body);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:2px 8px;text-align:center}
+.tag.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.tag.no{background:color-mix(in srgb,var(--alerta) 14%,transparent);color:var(--alerta)}
+.tag.w{background:color-mix(in srgb,var(--banana) 30%,transparent);color:var(--atencao)}
+.tag.p{background:var(--creme);color:var(--tinta-suave)}
+.checks small{display:block;color:var(--tinta-suave);font-size:11.5px}
+.exemplo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--creme);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.exemplo b{color:var(--marinho)}
+.big{position:fixed;inset:0;background:rgba(10,12,30,.82);z-index:50;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));gap:10px}
+.big .sc{flex:1;overflow:auto;background:#fff;border-radius:8px}
+.big .sc svg{width:2400px;max-width:none;height:auto;display:block}
+.foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--borda);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font-size:12px;color:var(--tinta-suave)}
+.assina{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--body);color:var(--tinta-suave)}
+.assina svg{height:32px;width:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--tinta);color:var(--sup);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:90vw}
+details.sub{border-top:1px dashed var(--borda);padding-top:10px}
+details.sub summary{cursor:pointer;font:800 14px var(--body);color:var(--laranja-texto)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<style>
+/* Painel de projetos, abas do editor, ART e base de equipamentos */
+nav.top{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav.top button{font:800 15px var(--display);border:0;background:transparent;color:var(--tinta-suave);padding:6px 12px;border-bottom:4px solid transparent;cursor:pointer}
+nav.top button[aria-current="true"]{color:var(--marinho);border-bottom-color:var(--laranja)}
+.modo{font:700 12px var(--body);border-radius:999px;padding:3px 10px;background:var(--creme);color:var(--tinta-suave)}
+.modo.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.toolbar .sp{flex:1}
+.toolbar label.f{min-width:180px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pcard{background:var(--sup-el);border:1px solid var(--borda);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--sombra);min-width:0}
+.pcard h3{font:700 18px/1.2 var(--display);color:var(--marinho);margin:0;overflow-wrap:anywhere}
+.pcard .meta{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px;margin:0}
+.pcard .meta dt{color:var(--tinta-suave)}.pcard .meta dd{margin:0;font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
+.pcard .pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:800 11px var(--body);letter-spacing:.04em;border-radius:999px;padding:2px 9px;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--ok)}.pill.w{color:var(--atencao)}.pill.p{color:var(--tinta-suave)}.pill.no{color:var(--alerta)}
+.pcard .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.pcard .acts .btn{padding:6px 12px;font-size:13px}
+.vazio{background:var(--sup-el);border:2px dashed var(--borda);border-radius:16px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+.vazio svg{height:96px;width:auto}
+.ebar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
+.ebar h2{font:800 22px/1.1 var(--display);color:var(--marinho);margin:0;overflow-wrap:anywhere}
+.ebar .sp{flex:1}
+.etabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--borda);margin-bottom:14px}
+.etabs button{border:0;background:none;color:var(--tinta-suave);font:800 16px var(--display);padding:8px 14px;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-1px}
+.etabs button[aria-selected="true"]{color:var(--marinho);border-bottom-color:var(--laranja)}
+.salvo{font:600 12.5px var(--mono);color:var(--tinta-suave)}
+.salvo.err{color:var(--alerta)}
+.box{background:var(--sup-el);border:1px solid var(--borda);border-radius:16px;padding:16px;box-shadow:var(--sombra);display:flex;flex-direction:column;gap:12px;min-width:0}
+.box h3{font:700 19px var(--display);color:var(--marinho);margin:0}
+.artgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1000px){.artgrid{grid-template-columns:minmax(0,1fr)}}
+.pdfbox{position:relative;background:#7d8293;border-radius:12px;padding:10px;overflow:auto;max-height:80vh}
+.pdfstage{position:relative;margin:0 auto;width:max-content;max-width:none}
+.pdfstage canvas{display:block;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.sigbox{position:absolute;border:1.5px dashed #E5341B;background:rgba(255,225,0,.12);cursor:move;touch-action:none}
+.sigbox img{width:100%;height:100%;display:block;pointer-events:none}
+.sigbox .lbl{position:absolute;top:-18px;left:0;font:800 11px var(--body);color:#fff;background:#E5341B;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.st-line{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--creme)}
+.st-line.ok{background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.st-line.no{background:color-mix(in srgb,var(--alerta) 12%,transparent)}
+.st-line b{white-space:nowrap}
+.files{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.files li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border:1px solid var(--borda);border-radius:12px;padding:10px 12px;font-size:14px}
+.files li .d{font-family:var(--mono);font-size:12.5px;color:var(--tinta-suave)}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.log li{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--borda);font-size:14px}
+.log li .d{font-family:var(--mono);font-size:12.5px;color:var(--tinta-suave)}
+@media (max-width:520px){.log li{grid-template-columns:1fr}}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th,.tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--borda);vertical-align:top}
+.tbl th{font:800 11px var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-suave)}
+.tblwrap{overflow-x:auto;max-height:60vh;border:1px solid var(--borda);border-radius:12px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.chk input{margin-top:4px;accent-color:var(--laranja)}
+.conf{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(30,27,46,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.mbox{background:var(--sup-el);border-radius:20px;border-top:6px solid var(--laranja);box-shadow:0 10px 40px rgba(0,0,0,.3);padding:20px;width:100%;max-width:620px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mbox h3{font:800 22px var(--display);color:var(--marinho);margin:0}
+.emeta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:14px}.emeta dt{color:var(--tinta-suave);font-weight:700}.emeta dd{margin:0;font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+textarea{font:15px var(--body);color:var(--tinta);background:var(--campo);border:1px solid var(--borda);border-radius:10px;padding:9px 11px;resize:vertical;width:100%}
+input[type=range]{accent-color:var(--laranja);width:100%}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <svg class="logo" role="img" aria-label="Brabo Energias" viewBox="0 0 350 120"><circle cx="60" cy="60" r="56" fill="#E8661C"/><circle cx="60" cy="60" r="38" fill="none" stroke="#F8EDC9" stroke-width="6" stroke-dasharray="4 8" stroke-linecap="round"/><line x1="20" y1="60" x2="100" y2="60" stroke="#2B2F6B" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M78 60 A18 18 0 0 0 75.6 51" fill="none" stroke="#F6C33E" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="60" x2="89" y2="35" stroke="#2B2F6B" stroke-width="9" stroke-linecap="round"/><path d="M97 28 L80 31 L92 44 Z" fill="#2B2F6B" stroke="#2B2F6B" stroke-width="4" stroke-linejoin="round"/><circle cx="60" cy="60" r="7" fill="#F6C33E" stroke="#2B2F6B" stroke-width="3"/><text x="138" y="82" font-family="Baloo 2, sans-serif" font-weight="800" font-size="58" fill="var(--marinho)">brabo</text><text x="139" y="108" font-family="Nunito, sans-serif" font-weight="800" font-size="15" letter-spacing="5.5" fill="var(--laranja-texto)">ENERGIAS</text></svg>
+    <div><h1>Gerador de Diagrama Unifilar</h1><p>Projetos salvos, prancha A3 com unifilar e trifilar, e ART assinada pelo responsável técnico.</p></div>
+  </div>
+  <div class="btns" style="align-items:center">
+    <nav class="top" aria-label="Seções"><button type="button" id="nProj" aria-current="true">Projetos</button><button type="button" id="nBase" aria-current="false">Base de equipamentos</button></nav>
+    <span class="modo" id="modo">conectando…</span>
+  </div>
+</header>
+
+<!-- ===== Painel de projetos ===== -->
+<section id="vPainel">
+  <div class="toolbar">
+    <label class="f" for="fBusca" style="flex:1 1 260px">Buscar<input type="text" id="fBusca" placeholder="cliente, UC, cidade, código"></label>
+    <label class="f" for="fSt">Situação<select id="fSt"><option value="">Todas</option><option value="rascunho">Prancha em rascunho</option><option value="emitida">Prancha emitida</option><option value="art-pend">ART pendente de assinatura</option><option value="art-ok">ART assinada</option></select></label>
+    <button class="btn" type="button" id="bNovo" style="align-self:end">Novo projeto</button>
+  </div>
+  <div id="pList" class="plist"></div>
+</section>
+
+<!-- ===== Editor do projeto ===== -->
+<section id="vEditor" hidden>
+  <div class="ebar">
+    <button class="btn ghost" type="button" id="bVoltar">← Projetos</button>
+    <h2 id="eTit">Projeto</h2>
+    <span class="sp"></span>
+    <span class="salvo" id="salvo"></span>
+  </div>
+  <div class="etabs" role="tablist">
+    <button type="button" role="tab" id="tDia" aria-selected="true">Diagrama</button>
+    <button type="button" role="tab" id="tArt" aria-selected="false">ART</button>
+    <button type="button" role="tab" id="tHis" aria-selected="false">Arquivos e histórico</button>
+  </div>
+  <div id="pDia">
+    <div class="exemplo" id="exBox" hidden><span><b>Projeto de exemplo</b> com os dados da prancha Impakt (Itaquiraí/MS). O modelo usa Sofar 10KTLM-G3 e ODEX 585 W, que não estão na base: aqui entram equipamentos WEG da base só para demonstrar.</span><button class="btn ghost" type="button" id="bExOk">Entendi</button></div>
+    <div class="grid">
+      <form id="F" autocomplete="off" onsubmit="return false">
+
+<details class="step" open id="s1"><summary><span class="n">1</span><h2>Local da usina</h2><span class="st" id="st1"></span></summary>
+<div class="body">
+  <div class="row" style="grid-template-columns:1fr auto">
+    <label class="f" for="qIn">Coordenada ou link do Google Maps<input type="text" id="qIn" class="mono" placeholder="-23.479054, -54.184481 · 23°28'44.6&quot;S 54°11'04.1&quot;W · link"></label>
+    <button class="btn" type="button" id="qBtn" style="align-self:end">Localizar</button>
+  </div>
+  <p class="hint">Aceita decimal, graus-minutos-segundos e links do Google Maps. No mapa, clique para marcar o ponto exato; arraste para mover a vista.</p>
+  <div class="mapbox" id="mapBox"><canvas id="map" aria-label="Mapa de satélite: clique para marcar o ponto da usina"></canvas>
+    <div class="mapctl"><button type="button" id="zIn" aria-label="Aproximar">+</button><button type="button" id="zOut" aria-label="Afastar">−</button><button type="button" id="zLbl" aria-label="Mostrar ou ocultar ruas" title="Ruas e nomes" style="font-size:12px">Ruas</button></div>
+    <div class="mapnote" id="mapNote" hidden>As imagens de satélite não carregaram nesta janela. No painel do Claude, sites externos ficam bloqueados: abra o arquivo HTML no navegador para puxar o mapa, ou cole abaixo o print do Google Maps. O ponto e as coordenadas funcionam normalmente.</div>
+  </div>
+  <dl class="coords" id="coords"></dl>
+  <div class="btns">
+    <button class="btn" type="button" id="bCap">Usar esta vista na prancha</button>
+    <a class="btn ghost" id="gmLink" target="_blank" rel="noopener" href="https://www.google.com/maps">Abrir no Google Maps</a>
+  </div>
+  <div class="drop" id="drop" tabindex="0">Cole aqui (Ctrl+V) ou <label style="color:var(--laranja-texto);font-weight:800;cursor:pointer">escolha o print do Google Maps<input type="file" id="fMapa" accept="image/*" hidden></label> para usar na prancha.</div>
+  <div id="mapPrev" hidden><img id="mapImg" class="thumb" alt="Imagem do local usada na prancha"><div class="btns" style="margin-top:6px"><span class="hint" id="mapSrcTxt"></span><button class="btn ghost" type="button" id="bMapDel">Remover imagem</button></div></div>
+</div></details>
+
+<details class="step" open id="s2"><summary><span class="n">2</span><h2>Cliente e unidade consumidora</h2><span class="st" id="st2"></span></summary>
+<div class="body">
+  <label class="f" for="cNome">Titular<input type="text" id="cNome" data-k="cli.nome"></label>
+  <div class="row"><label class="f" for="cCpf">CPF / CNPJ<input type="text" id="cCpf" data-k="cli.cpf" class="mono"></label><label class="f" for="cUc">Unidade consumidora<input type="text" id="cUc" data-k="cli.uc" class="mono"></label></div>
+  <label class="f" for="cEnd">Endereço<input type="text" id="cEnd" data-k="cli.end"></label>
+  <div class="row"><label class="f" for="cCid">Cidade/UF<input type="text" id="cCid" data-k="cli.cidade"></label><label class="f" for="cConc">Concessionária<input type="text" id="cConc" data-k="cli.conc" placeholder="ENERGISA, CELESC…"></label></div>
+</div></details>
+
+<details class="step" open id="s3"><summary><span class="n">3</span><h2>Padrão de entrada</h2><span class="st" id="st3"></span></summary>
+<div class="body">
+  <fieldset class="seg"><legend>Ligação da UC</legend>
+    <label><input type="radio" name="lig" value="mono" data-k="padrao.lig"> Monofásico</label><label><input type="radio" name="lig" value="bi" data-k="padrao.lig"> Bifásico</label><label><input type="radio" name="lig" value="tri" data-k="padrao.lig"> Trifásico</label></fieldset>
+  <fieldset class="seg"><legend>Rede de entrada</legend>
+    <label><input type="radio" name="rede" value="aerea" data-k="padrao.rede"> Aérea</label><label><input type="radio" name="rede" value="subterranea" data-k="padrao.rede"> Subterrânea</label></fieldset>
+  <div class="row">
+    <label class="f" for="pDg">Disjuntor geral (A)<input type="number" id="pDg" min="0" step="1" data-k="padrao.dg"></label>
+    <label class="f" for="pTen">Sistema de tensão (V)<select id="pTen" data-k="padrao.tensao"><option value="">Escolha</option><option>127/220</option><option>220/380</option><option>230/400</option><option>254/440</option></select></label>
+    <label class="f" for="pEsq">Esquema de aterramento<select id="pEsq" data-k="padrao.esquema"><option value="">Escolha</option><option>TN-C-S</option><option>TN-S</option><option>TT</option></select></label>
+  </div>
+  <div class="row"><label class="f" for="pRam">Ramal de entrada (texto da prancha)<input type="text" id="pRam" data-k="padrao.ramal" placeholder="ex.: 10 mm² EPR"></label><label class="f" for="pHas">Aterramento (texto da prancha)<input type="text" id="pHas" data-k="padrao.haste" placeholder="ex.: haste 5/8&quot; × 2,4 m"></label></div>
+  <p class="hint">Tensão e ramal vêm da norma da concessionária e da fatura. Nada é preenchido por estimativa.</p>
+</div></details>
+
+<details class="step" open id="s4"><summary><span class="n">4</span><h2>Equipamentos · Base Universal</h2><span class="st" id="st4"></span></summary>
+<div class="body">
+  <label class="f" for="eMod">Módulo fotovoltaico<select id="eMod" data-k="mod.id"></select></label>
+  <div class="eq" id="eModInfo"></div>
+  <label class="f" for="eInv">Inversor<select id="eInv" data-k="inv.id"></select></label>
+  <div class="eq" id="eInvInfo"></div>
+  <details class="sub" id="cad"><summary>Equipamento fora da base: cadastrar pelo datasheet</summary>
+    <p class="hint" style="margin-top:8px">Preencha todos os campos com os valores do datasheet. Fica salvo neste navegador e entra na lista como “Cadastrado por você”. Para valer em todos os projetos, inclua também na Base Universal.</p>
+    <fieldset class="seg" style="margin:8px 0"><legend>Tipo</legend><label><input type="radio" name="cadT" value="mod" checked> Módulo</label><label><input type="radio" name="cadT" value="inv"> Inversor</label></fieldset>
+    <div class="row" id="cadCampos"></div>
+    <div class="btns"><button class="btn" type="button" id="cadSalvar">Cadastrar</button><span class="hint" id="cadMsg"></span></div>
+  </details>
+</div></details>
+
+<details class="step" open id="s5"><summary><span class="n">5</span><h2>Arranjo e strings</h2><span class="st" id="st5"></span></summary>
+<div class="body">
+  <div class="row">
+    <label class="f" for="tMin">Temperatura mínima do local (°C)<input type="number" id="tMin" step="0.1" data-k="temp.tmin" placeholder="dado climático do local"></label>
+    <label class="f" for="tMax">Temperatura máxima de célula (°C)<input type="number" id="tMax" step="0.1" data-k="temp.tmax" placeholder="critério do projetista"></label>
+  </div>
+  <div id="mpptBox" style="display:flex;flex-direction:column;gap:8px"></div>
+  <p class="hint">Strings no mesmo MPPT ficam em paralelo e com o mesmo número de módulos. Voc corrigida pelo coeficiente de Voc do datasheet; Vmp corrigida pelo mesmo coeficiente (o datasheet não traz o de Vmp).</p>
+</div></details>
+
+<details class="step" id="s6"><summary><span class="n">6</span><h2>Proteções e condutores</h2><span class="st" id="st6"></span></summary>
+<div class="body">
+  <div class="row">
+    <label class="f" for="aCon">Conexão CA do inversor<select id="aCon" data-k="ca.conexao"><option value="">Automática (pelo inversor)</option><option>F+N</option><option>F+F</option><option>F+F+N</option><option>3F+N</option><option>3F</option></select></label>
+    <label class="f" for="aMet">Método de instalação<select id="aMet" data-k="ca.metodo"><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C</option><option>D</option></select></label>
+    <label class="f" for="aIso">Isolação<select id="aIso" data-k="ca.isol"><option value="PVC">PVC 70 °C</option><option value="EPR">EPR/XLPE 90 °C</option></select></label>
+  </div>
+  <div class="row">
+    <label class="f" for="aFct">Fator de temperatura<input type="number" id="aFct" step="0.01" min="0" data-k="ca.fct"></label>
+    <label class="f" for="aFca">Fator de agrupamento<input type="number" id="aFca" step="0.01" min="0" data-k="ca.fca"></label>
+  </div>
+  <div class="row">
+    <label class="f" for="aDj">Disjuntor do inversor (A)<input type="number" id="aDj" min="0" data-k="ca.disj" placeholder="calculado"></label>
+    <label class="f" for="aSec">Seção de fase (mm²)<input type="number" id="aSec" min="0" step="0.5" data-k="ca.sec" placeholder="calculada"></label>
+    <label class="f" for="aPe">Seção do PE (mm²)<input type="number" id="aPe" min="0" step="0.5" data-k="ca.pe" placeholder="tab. 58"></label>
+  </div>
+  <p class="hint" id="caCalc"></p>
+  <div class="row">
+    <label class="f" for="dUc">DPS CA Uc (V)<input type="number" id="dUc" data-k="dpsca.uc"></label>
+    <label class="f" for="dIn">DPS CA In (kA)<input type="number" id="dIn" data-k="dpsca.in"></label>
+    <label class="f" for="dIm">DPS CA Imax (kA)<input type="number" id="dIm" data-k="dpsca.imax"></label>
+    <label class="f" for="dCl">Classe<select id="dCl" data-k="dpsca.cls"><option>Classe I</option><option>Classe II</option><option>Classe I+II</option></select></label>
+  </div>
+  <div class="row">
+    <label class="f" for="cSec">Cabo solar CC (mm²)<input type="number" id="cSec" step="0.5" data-k="cc.sec"></label>
+    <label class="f" for="cChV">Chave CC (V)<input type="number" id="cChV" data-k="cc.chaveV"></label>
+    <label class="f" for="cChA">Chave CC (A)<input type="number" id="cChA" data-k="cc.chaveA"></label>
+  </div>
+  <div class="row">
+    <label class="f" for="cDU">DPS CC Ucpv (V)<input type="number" id="cDU" data-k="cc.dpsU"></label>
+    <label class="f" for="cDIn">DPS CC In (kA)<input type="number" id="cDIn" data-k="cc.dpsIn"></label>
+    <label class="f" for="cDIm">DPS CC Imax (kA)<input type="number" id="cDIm" data-k="cc.dpsImax"></label>
+  </div>
+  <p class="hint">Capacidade de condução: ABNT NBR 5410, tabelas 36 e 37 (cobre, 30 °C ao ar e 20 °C no solo); PE pela tabela 58; DPS CA pela tabela 49. Lado CC pela ABNT NBR 16690.</p>
+</div></details>
+
+<details class="step" id="s7"><summary><span class="n">7</span><h2>Carimbo e responsável técnico</h2><span class="st" id="st7"></span></summary>
+<div class="body">
+  <label class="f" for="pTit">Título<input type="text" id="pTit" data-k="prancha.titulo"></label>
+  <div class="row"><label class="f" for="pEmp">Empresa (se não houver logo)<input type="text" id="pEmp" data-k="prancha.empresa"></label><label class="f" for="pEmpS">Complemento<input type="text" id="pEmpS" data-k="prancha.empresaSub"></label></div>
+  <div class="row" style="grid-template-columns:1fr auto;align-items:end"><label class="f" for="fLogo">Logo da empresa (PNG ou JPG)<input type="file" id="fLogo" accept="image/*"></label><button class="btn ghost" type="button" id="bLogoDel" hidden>Remover logo</button></div>
+  <div class="row">
+    <label class="f" for="rN">Revisão Nº<input type="text" id="rN" data-k="prancha.rev.n"></label><label class="f" for="rD">Data da revisão<input type="text" id="rD" data-k="prancha.rev.data"></label>
+    <label class="f" for="rV">Verif.<input type="text" id="rV" data-k="prancha.rev.verif"></label><label class="f" for="rA">Aprov.<input type="text" id="rA" data-k="prancha.rev.aprov"></label>
+  </div>
+  <label class="f" for="rDesc">Descrição da revisão<input type="text" id="rDesc" data-k="prancha.rev.desc"></label>
+  <div class="row"><label class="f" for="pAp">Aprovação<input type="text" id="pAp" data-k="prancha.aprov"></label><label class="f" for="pVe">Verificação<input type="text" id="pVe" data-k="prancha.verif"></label><label class="f" for="pDe">Desenho<input type="text" id="pDe" data-k="prancha.desenho"></label></div>
+  <div class="row"><label class="f" for="pDa">Data<input type="text" id="pDa" data-k="prancha.data"></label><label class="f" for="pEs">Escala<input type="text" id="pEs" data-k="prancha.escala"></label><label class="f" for="pFo">Folha<input type="text" id="pFo" data-k="prancha.folha"></label></div>
+  <label class="f" for="pCo">Código da prancha (até 14 caracteres)<input type="text" id="pCo" class="mono" maxlength="14" data-k="prancha.codigo"></label>
+  <details class="sub" open><summary>Responsável técnico</summary>
+    <div class="row" style="margin-top:8px"><label class="f" for="tN">Nome<input type="text" id="tN" data-k="prancha.rt.nome"></label><label class="f" for="tT">Título<input type="text" id="tT" data-k="prancha.rt.titulo"></label></div>
+    <div class="row"><label class="f" for="tR">Registro<input type="text" id="tR" data-k="prancha.rt.reg"></label><label class="f" for="tE">E-mail<input type="text" id="tE" data-k="prancha.rt.email"></label></div>
+    <div class="row" style="grid-template-columns:auto 1fr;align-items:center"><img id="assImg" alt="Assinatura do responsável técnico" style="height:64px;width:auto;background:#fff;border-radius:8px;border:1px solid var(--borda);padding:4px"><p class="hint" style="margin:0">Assinatura do responsável técnico aplicada no carimbo de toda prancha.</p></div>
+  </details>
+</div></details>
+</form>
+      <aside class="preview" aria-label="Prancha">
+  <div class="bar">
+    <div class="kpis" id="kpis"></div>
+    <div class="btns"><button class="btn" type="button" id="bEmit">Emitir projeto</button><button class="btn ghost" type="button" id="bPdf">Baixar PDF</button><button class="btn ghost" type="button" id="bPng">PNG</button><button class="btn ghost" type="button" id="bSvg">SVG</button><button class="btn ghost" type="button" id="bBig">Ampliar</button></div>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <div class="checks"><h3 id="ckTit">Verificações</h3><ul id="ckList"></ul></div>
+</aside>
+
+    </div>
+  </div>
+  <div id="pArt" hidden>
+    <div class="artgrid">
+      <div class="box">
+        <h3>ART do projeto</h3>
+        <p class="hint" style="margin:0">Modelo CREA-MS (padrão nacional Confea, Res. 1.137/2023): a assinatura vai no campo <b>8. Assinaturas</b>, sobre a linha que traz o nome do profissional. O app localiza essa linha no PDF emitido pelo CREA e só assina ART em nome do responsável técnico. O PDF não fica guardado: o projeto registra quem anexou, quem assinou, quando e onde.</p>
+        <label class="f" for="fArt">PDF da ART emitida pelo CREA<input type="file" id="fArt" accept="application/pdf"></label>
+        <div id="artSt"></div>
+        <div id="artCtl" hidden style="display:flex;flex-direction:column;gap:10px">
+          <div class="row"><label class="f" for="aPag">Página<select id="aPag"></select></label><label class="f" for="aTam">Tamanho da assinatura<input type="range" id="aTam" min="60" max="180" step="5" value="100"></label></div>
+          <p class="hint" style="margin:0">Arraste a assinatura ou clique na página para posicionar. A linha do profissional fica logo abaixo dela.</p>
+          <label class="chk"><input type="checkbox" id="aConf"> <span>Conferi os dados da ART (profissional, contratante, endereço e atividade) e aplico a assinatura do responsável técnico.</span></label>
+          <div class="btns"><button class="btn" type="button" id="bAssinar" disabled>Assinar e baixar</button><button class="btn ghost" type="button" id="bArtAuto">Voltar à posição encontrada</button></div>
+        </div>
+        <ul class="files" id="artFiles"></ul>
+      </div>
+      <div class="pdfbox" id="pdfBox"><div class="pdfstage" id="pdfStage"><p style="color:#fff;margin:20px">Anexe a ART para ver a página de assinaturas.</p></div></div>
+    </div>
+  </div>
+  <div id="pHis" hidden>
+    <div class="artgrid">
+      <div class="box"><h3>Arquivos do projeto</h3><ul class="files" id="hFiles"></ul></div>
+      <div class="box"><h3>Histórico</h3><ul class="log" id="hLog"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Base de equipamentos ===== -->
+<section id="vBase" hidden>
+  <div class="artgrid">
+    <div class="box">
+      <h3>Atualizar pela Base Universal</h3>
+      <p class="hint" style="margin:0">Importe os CSV de inversores e de módulos da Base de Dados Universal (mesmo formato de <code>inversores_solarbox.csv</code> e <code>modulos_solarbox.csv</code>, separador ; e decimal ,). A base importada vale para todos os projetos e para quem usar o app. Campos “-” não são estimados: o equipamento sem um dado necessário ao cálculo fica de fora, com o motivo.</p>
+      <label class="f" for="fCsv">Arquivos CSV (pode escolher os dois)<input type="file" id="fCsv" accept=".csv,text/csv,text/plain" multiple></label>
+      <div id="csvPrev"></div>
+      <div id="baseInfo"></div>
+    </div>
+    <div class="box">
+      <h3 id="bTit">Equipamentos disponíveis</h3>
+      <div class="btns"><button class="btn ghost" type="button" id="bvInv" aria-pressed="true">Inversores</button><button class="btn ghost" type="button" id="bvMod" aria-pressed="false">Módulos</button></div>
+      <label class="f" for="bBusca">Buscar<input type="text" id="bBusca" placeholder="modelo, fabricante, família"></label>
+      <div class="tblwrap"><table class="tbl"><thead id="bHead"></thead><tbody id="bBody"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<div class="foot"><span>Base: Base de Dados Universal (WEG SOLARBOX) · ABNT NBR 5410 e NBR 16690 · Coordenadas SIRGAS 2000 · Satélite Esri World Imagery · ART no padrão CREA-MS/Confea.</span>
+<span class="assina"><svg viewBox="0 0 220 280" aria-hidden="true"><ellipse cx="110" cy="268" rx="62" ry="8" fill="#2B2F6B" opacity=".18"/><rect x="80" y="226" width="18" height="34" rx="9" fill="#2B2F6B"/><rect x="122" y="226" width="18" height="34" rx="9" fill="#2B2F6B"/><rect x="72" y="250" width="32" height="14" rx="7" fill="#1E1B2E"/><rect x="116" y="250" width="32" height="14" rx="7" fill="#1E1B2E"/><path d="M110 14 L198 122 Q204 130 192 130 L160 130 L160 222 Q160 236 146 236 L74 236 Q60 236 60 222 L60 130 L28 130 Q16 130 22 122 Z" fill="#F6C33E" stroke="#C24E0E" stroke-width="5" stroke-linejoin="round"/><path d="M60 176 L160 176 L160 222 Q160 236 146 236 L74 236 Q60 236 60 222 Z" fill="#E8661C"/><rect x="60" y="192" width="100" height="9" fill="#F8EDC9"/><path d="M114 206 L102 222 L111 222 L105 234 L121 216 L112 216 L118 206 Z" fill="#2B2F6B"/><path d="M60 150 Q34 160 30 186" fill="none" stroke="#2B2F6B" stroke-width="12" stroke-linecap="round"/><circle cx="30" cy="190" r="10" fill="#F6C33E" stroke="#2B2F6B" stroke-width="4"/><path d="M160 150 Q190 140 196 112" fill="none" stroke="#2B2F6B" stroke-width="12" stroke-linecap="round"/><circle cx="197" cy="106" r="10" fill="#F6C33E" stroke="#2B2F6B" stroke-width="4"/><circle cx="92" cy="140" r="12" fill="#FFFFFF" stroke="#2B2F6B" stroke-width="3"/><circle cx="128" cy="140" r="12" fill="#FFFFFF" stroke="#2B2F6B" stroke-width="3"/><circle cx="95" cy="142" r="5" fill="#1E1B2E"/><circle cx="131" cy="142" r="5" fill="#1E1B2E"/><path d="M96 160 Q110 172 124 160" fill="none" stroke="#1E1B2E" stroke-width="4" stroke-linecap="round"/><path d="M70 108 Q72 66 110 64 Q148 66 150 108 Z" fill="#2B2F6B"/><rect x="58" y="104" width="104" height="12" rx="6" fill="#2B2F6B"/><rect x="104" y="68" width="12" height="38" rx="4" fill="#F8EDC9" opacity=".9"/><circle cx="110" cy="88" r="10" fill="#E8661C"/><path d="M112 81 L106 90 L111 90 L108 96 L115 87 L110 87 Z" fill="#F8EDC9"/></svg>Desenvolvido por Brabo Energias</span></div>
+</div>
+<div class="big" id="big" hidden><div class="btns" style="justify-content:space-between"><span style="color:#fff;font-weight:800">Prancha A3 · role para navegar</span><button class="btn" type="button" id="bBigX">Fechar</button></div><div class="sc" id="bigSc"></div></div>
+<div class="modal" id="emit" hidden role="dialog" aria-modal="true" aria-labelledby="emTit"><div class="mbox">
+  <h3 id="emTit">Emitir projeto para revisão</h3>
+  <p class="hint" style="margin:0">Envia por e-mail a prancha A3 desta revisão e a ART ao engenheiro responsável, com cópia para o e-mail que você informar. Os PDFs vão só no e-mail: o projeto registra o envio e os dados da revisão.</p>
+  <dl class="emeta"><dt>Para</dt><dd id="emEng">jvbrabo@outlook.com</dd><dt>Assunto</dt><dd id="emAss"></dd></dl>
+  <label class="f" for="emCc">Seu e-mail (cópia)<input type="email" id="emCc" autocomplete="email" placeholder="analista@empresa.com.br"></label>
+  <label class="f" for="emMsg">Mensagem (opcional)<textarea id="emMsg" rows="3" maxlength="1000"></textarea></label>
+  <div><b style="font-size:14px">Anexos</b><ul class="files" id="emAnx" style="margin-top:6px"></ul></div>
+  <div id="emSt"></div>
+  <div class="btns"><button class="btn" type="button" id="emEnv">Enviar para revisão</button><button class="btn ghost" type="button" id="emSo">Só registrar a revisão e baixar o PDF</button><button class="btn ghost" type="button" id="emX">Cancelar</button></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+<script>window.GDU_WEB=1;</script>
+<script>/* ===== Gerador de Diagrama Unifilar · núcleo (dados, cálculos e prancha) =====
+   Sem DOM: roda no navegador e em teste (node). */
+(function(G){
+'use strict';
+
+/* ---------- Base de equipamentos ----------
+   Cópia da base de datasheets WEG SOLARBOX que alimenta a Base de Dados Universal
+   (datasheets/inversores_solarbox.csv e datasheets/modulos_solarbox.csv, extraídos em 07/11/2026).
+   Inversores: [família, modelo, P CA kW, P CC máx kWp (null = não informada), Vcc máx, MPPT mín, MPPT máx, V partida,
+   nº MPPT, strings por MPPT, I máx por MPPT, Isc máx por MPPT, Vca, fases, I CA máx, observação] */
+const SIG_RT='data:image/png;base64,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';
+const INV_RAW=[
+['SIW200G W1 (on-grid)','SIW200G M030 W1',3,4.5,600,80,550,120,2,1,14,18,'220/230','monofásico',14.3,'Plena carga 225-550 V'],
+['SIW200G W1 (on-grid)','SIW200G M050 W1',5,7.5,600,80,550,120,2,1,14,18,'220/230','monofásico',23.9,'Plena carga 225-550 V'],
+['SIW200G W1 (on-grid)','SIW200G M060 W1',6,9,600,80,550,120,2,1,14,18,'220/230','monofásico',26.1,'Plena carga 225-550 V'],
+['SIW200G W1 (on-grid)','SIW200G M070 W1',7,10.5,600,80,550,120,3,1,14,18,'220/230/240','monofásico',33.5,'Plena carga 225-550 V'],
+['SIW200G W1 (on-grid)','SIW200G M075 W1',7.5,11.25,600,80,550,120,3,1,14,18,'220/230/240','monofásico',34.1,'Plena carga 225-550 V'],
+['SIW200G W1 (on-grid)','SIW200G M080 W1',8,12,600,80,550,120,3,1,14,18,'220/230/240','monofásico',38.3,'Plena carga 225-550 V'],
+['SIW200G W1 (on-grid)','SIW200G M090 W1',9,13.5,600,80,550,120,3,1,14,18,'220/230/240','monofásico',43.0,'Plena carga 225-550 V'],
+['SIW200G W1 (on-grid)','SIW200G M105 W1',10.5,15.75,600,80,550,120,3,1,14,18,'220/230/240','monofásico',47.7,'Plena carga 225-550 V'],
+['SIW400G W1 (on-grid)','SIW400G T012 W1',12,18,1100,140,1000,140,2,1,14,18.2,'380/400/415 (3W+N+PE)','trifásico',19.1,'Plena carga 455-850 V'],
+['SIW400G W1 (on-grid)','SIW400G T015 W1',15,22.5,1100,140,1000,140,2,2,28,36.4,'380/400/415 (3W+N+PE)','trifásico',23.9,'Plena carga 275-850 V'],
+['SIW400G W1 (on-grid)','SIW400G T020 W1',20,30,1100,140,1000,140,2,2,28,36.4,'380/400/415 (3W+N+PE)','trifásico',31.9,'Plena carga 370-850 V'],
+['SIW400G W1 (on-grid)','SIW400G T025 W1',25,37.5,1100,140,1000,140,2,2,28,36.4,'380/400/415 (3W+N+PE)','trifásico',39.9,'Plena carga 460-850 V'],
+['SIW400G K W00 (on-grid 220 V)','SIW400G K015 W00',15,22.5,1100,200,1000,250,4,2,40,50,'220 (3F+N+PE)','trifásico',43.4,'Plena carga 320-800 V'],
+['SIW400G K W00 (on-grid 220 V)','SIW400G K020 W00',20,30,1100,200,1000,250,4,2,40,50,'220 (3F+N+PE)','trifásico',57.8,'Plena carga 320-800 V'],
+['SIW400G K W00 (on-grid 220 V)','SIW400G K025 W00',25,37.5,1100,200,1000,250,4,2,40,50,'220 (3F+N+PE)','trifásico',72.2,'Plena carga 320-800 V'],
+['SIW400G K W00 (on-grid 220 V)','SIW400G K030 W00',30,45,1100,200,1000,250,4,2,40,50,'220 (3F+N+PE)','trifásico',86.7,'Plena carga 320-800 V'],
+['SIW400G K W00 (on-grid 220 V)','SIW400G K037 W00',37.5,55.5,1100,200,1000,250,4,2,40,50,'220 (3F+N+PE)','trifásico',98.5,'Plena carga 320-800 V'],
+['SIW400G W00-W01 (on-grid)','SIW400G T050 W00',50,75,1100,200,1000,250,4,2,40,50,'380/400 (3F+N+PE)','trifásico',83.6,'Plena carga 550-800 V'],
+['SIW400G W00-W01 (on-grid)','SIW400G T060 W00',60,90,1100,200,1000,250,6,2,40,50,'380/400 (3F+N+PE)','trifásico',100.3,'Plena carga 550-800 V'],
+['SIW400G W00-W01 (on-grid)','SIW400G T075 W01',75,112.5,1100,200,1000,250,6,2,40,50,'380/400 (3F+N+PE)','trifásico',114,'Plena carga 550-800 V'],
+['SIW400G W0 (on-grid)','SIW400G T075 W0',75,112.5,1100,200,1000,250,9,2,26,40,'380/400 (3W+N+PE)','trifásico',113.6,'Plena carga 550-850 V; Isc 35 A com 1 entrada'],
+['SIW400G W0 (on-grid)','SIW400G T100 W0',100,150,1100,200,1000,250,9,2,26,40,'380/400 (3W+N+PE)','trifásico',166.6,'Plena carga 550-850 V; Isc 35 A com 1 entrada'],
+['SIW420G K W00 (on-grid 220 V)','SIW420G K025 W00',25,37.5,1100,200,1000,250,4,2,30,45,'220 (3F+(N)+PE)','trifásico',65.6,'Plena carga 300-550 V'],
+['SIW420G K W00 (on-grid 220 V)','SIW420G K075 W00',75,127.5,1100,200,950,300,9,2,30,45,'220/230 (3W+(N)+PE)','trifásico',197,'Plena carga 400-850 V'],
+['SIW500G K W00 (on-grid 220 V)','SIW500G K050 W00',50,null,750,160,750,160,7,3,48,66,'220 (3W/N+PE)','trifásico',144.4,'Pot. CC máx. não informada no datasheet'],
+['SIW500G K W00 (on-grid 220 V)','SIW500G K075 W00',75,null,750,160,750,160,7,3,48,66,'220 (3W/N+PE)','trifásico',196.9,'Pot. CC máx. não informada no datasheet'],
+['SIW500G T (on-grid)','SIW500G T075 W00',75,112.5,1100,200,1000,200,10,2,26,40,'380/400/480 (3F+(N)+PE)','trifásico',113.6,'Plena carga 540-800 V'],
+['SIW500G T (on-grid)','SIW500G T075 W0',75,112.5,1100,200,1000,200,10,2,26,40,'380/400/480 (3F+(N)+PE)','trifásico',113.6,'Plena carga 540-800 V'],
+['SIW500G T (on-grid)','SIW500G T100 W0',100,150,1100,200,1000,200,10,2,30,40,'380/400/480 (3F+(N)+PE)','trifásico',168.8,'Plena carga 540-800 V'],
+['SIW500H M2 (on-grid)','SIW500H ST012 M2',12,18,1080,160,950,200,2,2,22,30,'380 (3F+(N)+PE)','trifásico',20.0,'Plena carga 380-850 V'],
+['SIW500H M2 (on-grid)','SIW500H ST015 M2',15,22.5,1080,160,950,200,2,2,22,30,'380 (3F+(N)+PE)','trifásico',25.2,'Plena carga 380-850 V'],
+['SIW500H M2 (on-grid)','SIW500H ST020 M2',20,30,1080,160,950,200,2,2,22,30,'380 (3F+(N)+PE)','trifásico',33.5,'Plena carga 480-850 V'],
+['SIW500H M3 (on-grid)','SIW500H SK020',20,30,800,200,750,200,4,2,26,40,'220 (3F+N+PE)','trifásico',58.0,'Plena carga 300-550 V'],
+['SIW500H M3 (on-grid)','SIW500H ST030 M3',30,45,1100,200,1000,200,4,2,26,40,'380/440/480 (3F+N+PE)','trifásico',50.4,'Plena carga 500-800 V'],
+['SIW500H M3 (on-grid)','SIW500H ST036 M3',36,54,1100,200,1000,200,4,2,26,40,'380/440/480 (3F+N+PE)','trifásico',61.1,'Plena carga 520-800 V'],
+['SIW500H M3 (on-grid)','SIW500H ST040 M3',40,60,1100,200,1000,200,4,2,26,40,'380/440/480 (3F+N+PE)','trifásico',67.2,'Plena carga 540-800 V'],
+['SIW610 (on-grid FINAME)','SIW610 T018 W0',18,27,1100,250,950,480,2,2,30,40,'380/440 (3W+(N)+PE)','trifásico',28,'FINAME; plena carga 480-850 V'],
+['SIW610 (on-grid FINAME)','SIW610 T075 W0',75,112.5,1100,250,950,480,6,2,30,40,'380/440 (3F+(N)+PE)','trifásico',115.75,'FINAME; plena carga 480-850 V'],
+['SIW200H W20 (híbrido)','SIW200H S038 W20',3.8,7.8,600,80,550,100,3,[2,1,1],[28,14,14],[44,22,22],'220 (2L+N+PE)','bifásico',17.3,'Plena carga 204-500 V'],
+['SIW200H W20 (híbrido)','SIW200H S057 W20',5.7,11.4,600,80,550,100,3,[2,1,1],[28,14,14],[44,22,22],'220 (2L+N+PE)','bifásico',25.9,'Plena carga 204-500 V'],
+['SIW200H W20 (híbrido)','SIW200H S075 W20',7.5,15,600,80,550,100,3,[2,1,1],[28,14,14],[44,22,22],'220 (2L+N+PE)','bifásico',34.1,'Plena carga 271-500 V'],
+['SIW200H W20 (híbrido)','SIW200H S096 W20',9.6,19.2,600,80,550,100,3,[2,1,1],[28,14,14],[44,22,22],'220 (2L+N+PE)','bifásico',43.6,'Plena carga 257-500 V'],
+['SIW200H W20 (híbrido)','SIW200H S114 W20',11.4,22.8,600,80,550,100,3,[2,1,1],[28,14,14],[44,22,22],'220 (2L+N+PE)','bifásico',51.8,'Plena carga 305-500 V'],
+['SIW200H W00 (híbrido)','SIW200H M030 W00',3,6,600,80,550,75,2,1,16,20,'220/230/240','monofásico',15.0,''],
+['SIW200H W00 (híbrido)','SIW200H M037 W00',3.68,7.4,600,80,550,75,2,1,16,20,'220/230/240','monofásico',18.4,''],
+['SIW200H W00 (híbrido)','SIW200H M046 W00',4.6,9.2,600,80,550,75,2,1,16,20,'220/230/240','monofásico',23.0,''],
+['SIW200H W00 (híbrido)','SIW200H M050 W00',5,10,600,80,550,75,2,1,16,20,'220/230/240','monofásico',25.0,''],
+['SIW200H W00 (híbrido)','SIW200H M060 W00',6,12,600,80,550,75,2,1,16,20,'220/230/240','monofásico',30.0,''],
+['SIW200H W10 (híbrido)','SIW200H M070 W10',7,14,600,80,500,75,3,1,16,20,'220/230/240','monofásico',33.5,''],
+['SIW200H W10 (híbrido)','SIW200H M075 W10',7.5,15,600,80,500,75,3,1,16,20,'220/230/240','monofásico',34.1,''],
+['SIW200H W10 (híbrido)','SIW200H M090 W10',9,18,600,80,500,75,4,1,16,20,'220/230/240','monofásico',43.0,''],
+['SIW200H W10 (híbrido)','SIW200H M100 W10',10,20,600,80,500,75,4,1,16,20,'220/230/240','monofásico',45.7,''],
+['SIW200H W10 (híbrido)','SIW200H M105 W10',10.5,21,600,80,500,75,4,1,16,20,'220/230/240','monofásico',47.7,''],
+['SIW300H W10 (híbrido)','SIW300H M030 W10',3,4.5,600,40,560,50,2,1,16,20,'220/230/240','monofásico',15,'Pot. CC = recomendada'],
+['SIW300H W10 (híbrido)','SIW300H M036 W10',3.68,5.52,600,40,560,50,2,1,16,20,'220/230/240','monofásico',16,'Pot. CC = recomendada'],
+['SIW300H W10 (híbrido)','SIW300H M040 W10',4,6,600,40,560,50,2,1,16,20,'220/230/240','monofásico',20,'Pot. CC = recomendada'],
+['SIW300H W10 (híbrido)','SIW300H M046 W10',4.6,6.9,600,40,560,50,2,1,16,20,'220/230/240','monofásico',23,'Pot. CC = recomendada'],
+['SIW300H W10 (híbrido)','SIW300H M050 W10',5,7.5,600,40,560,50,2,1,16,20,'220/230/240','monofásico',25,'Pot. CC = recomendada'],
+['SIW300H W10 (híbrido)','SIW300H M060 W10',6,9,600,40,560,50,2,1,16,20,'220/230/240','monofásico',30,'Pot. CC = recomendada'],
+['SIW300H W00 (híbrido)','SIW300H M030 W00',3,6,600,80,600,100,2,1,13.5,20,'220/230','monofásico',15,'Plena carga 90-530 V'],
+['SIW300H W00 (híbrido)','SIW300H M050 W00',5,10,600,80,600,100,2,1,13.5,20,'220/230','monofásico',25,'Plena carga 90-530 V'],
+['SIW300H W00 (híbrido)','SIW300H M060 W00',6,12,600,80,600,100,2,1,13.5,20,'220/230','monofásico',27.3,'Plena carga 90-530 V'],
+['SIW300H W00 (híbrido)','SIW300H M075 W00',7.5,11.25,600,40,560,50,3,1,16,20,'220/230/240 (L/N+PE)','monofásico',34.1,'Pot. CC = recomendada'],
+['SIW300H W00 (híbrido)','SIW300H M080 W00',8,12,600,40,560,50,3,1,16,20,'220/230/240 (L/N+PE)','monofásico',40.0,'Pot. CC = recomendada'],
+['SIW300H W00 (híbrido)','SIW300H M100 W00',10,15,600,40,560,50,3,1,16,20,'220/230/240 (L/N+PE)','monofásico',45.5,'Pot. CC = recomendada'],
+['SIW300H L1 (híbrido)','SIW300H M020 L1',2,3,600,80,600,100,2,1,12.5,18,'220/230','monofásico',10,'Plena carga 90-560 V'],
+['SIW300H L1 (híbrido)','SIW300H M030 L1',3,4.5,600,80,600,100,2,1,12.5,18,'220/230','monofásico',15,'Plena carga 90-560 V'],
+['SIW300H L1 (híbrido)','SIW300H M040 L1',4,6,600,80,600,100,2,1,12.5,18,'220/230','monofásico',20,'Plena carga 90-560 V'],
+['SIW300H L1 (híbrido)','SIW300H M050 L1',5,7.5,600,80,600,100,2,1,12.5,18,'220/230','monofásico',25,'Plena carga 90-560 V'],
+['SIW300H L1 (híbrido)','SIW300H M060 L1',6,9,600,80,600,100,2,1,12.5,18,'220/230','monofásico',27.3,'Plena carga 90-560 V'],
+['SIW400H W10 (híbrido)','SIW400H T010 W10',10,20,1000,150,850,160,3,2,16,20,'400/230, 380/220 ou 220/127 (3L+N+PE)','trifásico',16.7,'Plena carga 230-850 V'],
+['SIW400H W10 (híbrido)','SIW400H T012 W10',12,24,1000,150,850,160,3,2,16,20,'400/230, 380/220 ou 220/127 (3L+N+PE)','trifásico',20.0,'Plena carga 270-850 V'],
+['SIW400H W10 (híbrido)','SIW400H T015 W10',15,30,1000,150,850,160,3,2,32,40,'400/230, 380/220 ou 220/127 (3L+N+PE)','trifásico',25.0,'Plena carga 170-850 V'],
+['SIW400H W10 (híbrido)','SIW400H T020 W10',20,40,1000,150,850,160,3,2,32,40,'400/230, 380/220 ou 220/127 (3L+N+PE)','trifásico',33.3,'Plena carga 230-850 V'],
+['SIW400H W10 (híbrido)','SIW400H T025 W10',25,50,1000,150,850,160,3,2,32,40,'400/230, 380/220 ou 220/127 (3L+N+PE)','trifásico',41.7,'Plena carga 280-850 V'],
+['SIW400H W10 (híbrido)','SIW400H T030 W10',30,60,1000,150,850,160,3,2,32,40,'400/230, 380/220 ou 220/127 (3L+N+PE)','trifásico',45.5,'Plena carga 340-850 V'],
+['SIW400H W20 (híbrido)','SIW400H T012 W20',12,24,1000,150,850,160,3,1,16,20,'380/220 (3L+N+PE)','trifásico',20.0,'Versão T (380 V); correntes da entrada FV do datasheet'],
+['SIW400H W20 (híbrido)','SIW400H T015 W20',15,30,1000,150,850,160,3,2,32,40,'380/220 (3L+N+PE)','trifásico',25.0,'Versão T (380 V); correntes da entrada FV do datasheet'],
+['SIW400H W20 (híbrido)','SIW400H T020 W20',20,40,1000,150,850,160,3,2,32,40,'380/220 (3L+N+PE)','trifásico',33.3,'Versão T (380 V); correntes da entrada FV do datasheet'],
+['SIW400H W20 (híbrido)','SIW400H T025 W20',25,50,1000,150,850,160,3,2,32,40,'380/220 (3L+N+PE)','trifásico',41.7,'Versão T (380 V); correntes da entrada FV do datasheet'],
+['SIW400H W20 (híbrido)','SIW400H T030 W20',30,60,1000,150,850,160,3,2,32,40,'380/220 (3L+N+PE)','trifásico',50.0,'Versão T (380 V); correntes da entrada FV do datasheet'],
+['SIW400H W30 (híbrido)','SIW400H T050 W30',50,100,1000,180,850,180,4,2,40,55,'380/400 (3W+N+PE)','trifásico',83.6,''],
+['SIW400H W30 (híbrido)','SIW400H T075 W30',75,150,1000,180,850,180,8,2,40,55,'380/400 (3W+N+PE)','trifásico',125.4,''],
+['SIW400H W30 (híbrido)','SIW400H T125 W30',125,250,1000,180,850,180,8,2,40,55,'380/400 (3W+N+PE)','trifásico',198.5,''],
+['SIW500H T W00 (híbrido)','SIW500H T012 W00',12,18,1100,200,1000,200,2,2,30,40,'220/380, 230/400, 240/415 (3W+N+PE)','trifásico',20.2,'Pot. CC = recomendada; 30 A com 2 strings, 20 A com 1'],
+['SIW500H T W00 (híbrido)','SIW500H T015 W00',15,22.5,1100,200,1000,200,2,2,30,40,'220/380, 230/400, 240/415 (3W+N+PE)','trifásico',25.2,'Pot. CC = recomendada; 30 A com 2 strings, 20 A com 1'],
+['SIW500H T W00 (híbrido)','SIW500H T017 W00',17,22.5,1100,200,1000,200,2,2,30,40,'220/380, 230/400, 240/415 (3W+N+PE)','trifásico',28.6,'Pot. CC = recomendada; 30 A com 2 strings, 20 A com 1'],
+['SIW500H T W00 (híbrido)','SIW500H T020 W00',20,30,1100,200,1000,200,2,2,30,40,'220/380, 230/400, 240/415 (3W+N+PE)','trifásico',33.6,'Pot. CC = recomendada; 30 A com 2 strings, 20 A com 1'],
+['SIW500H T W00 (híbrido)','SIW500H T025 W00',25,37.5,1100,200,1000,200,2,2,30,40,'220/380, 230/400, 240/415 (3W+N+PE)','trifásico',42.0,'Pot. CC = recomendada; 30 A com 2 strings, 20 A com 1'],
+['SIW200 (linha anterior)','SIW200 M085',8.5,null,600,80,550,80,3,1,12.5,15,'220','monofásico',42.5,''],
+['SIW200 (linha anterior)','SIW200 M100',10,null,600,80,550,80,3,1,12.5,15,'220','monofásico',45.5,''],
+['SIW200F (linha anterior)','SIW200F M030',3,null,600,80,550,120,2,1,12.5,15,'220','monofásico',14.3,''],
+['SIW200F (linha anterior)','SIW200F M036',3.6,null,600,80,550,120,2,1,12.5,15,'220','monofásico',17.2,''],
+['SIW200F (linha anterior)','SIW200F M046',4.6,null,600,80,550,120,2,1,12.5,15,'220','monofásico',22,''],
+['SIW200F (linha anterior)','SIW200F M050',5,null,600,80,550,120,2,1,12.5,15,'220','monofásico',23.9,''],
+['SIW200F (linha anterior)','SIW200F M060',6,null,600,80,550,120,2,1,12.5,15,'220','monofásico',26.1,'']];
+const mkInv=(r,src)=>({id:r[1],fam:r[0],fab:'WEG',modelo:r[1],kw:r[2],cc:r[3],vmax:r[4],mmin:r[5],mmax:r[6],vpart:r[7],nmppt:r[8],str:r[9],imax:r[10],isc:r[11],vca:r[12],fases:r[13],ica:r[14],obs:r[15],src:src||'WEG SOLARBOX (Base Universal)'});
+const INVS=INV_RAW.map(r=>mkInv(r));
+
+/* Módulos: [fabricante, modelo, Pmax W, Voc V, Isc A, Vmp V, Imp A, V máx sistema, fusível série máx A, coef. Voc %/°C, coef. Isc %/°C] */
+const MOD_RAW=[];
+const grp=(fab,lst,vs,fus,bv,ai)=>lst.forEach(x=>MOD_RAW.push([fab,x[0],x[1],x[2],x[3],x[4],x[5],vs,fus,bv,ai]));
+grp('WEG',[['WPV 600 H66MBN3',600,47.70,15.95,39.44,15.21],['WPV 605 H66MBN3',605,47.90,16.00,39.60,15.28],['WPV 610 H66MBN3',610,48.10,16.05,39.77,15.34]],1500,35,-0.26,0.046);
+grp('WEG',[['WPV 600 H66MBN4 W0',600,48.44,15.78,41.05,14.62],['WPV 605 H66MBN4 W0',605,48.59,15.86,41.18,14.69],['WPV 610 H66MBN4 W0',610,48.74,15.94,41.31,14.77],['WPV 615 H66MBN4 W0',615,48.89,16.02,41.43,14.84],['WPV 620 H66MBN4 W0',620,49.04,16.11,41.56,14.92]],1500,35,-0.25,0.043);
+grp('BYD',[['BYD595TUI66T',595,48.63,15.36,40.67,14.63],['BYD600TUI66T',600,48.71,15.38,40.79,14.71],['BYD605TUI66T',605,48.83,15.41,41.13,14.71],['BYD610TUI66T',610,48.94,15.44,41.22,14.80],['BYD615TUI66T',615,49.04,15.47,41.25,14.91],['BYD620TUI66T',620,49.11,15.50,41.28,15.03]],1500,30,-0.25,0.045);
+grp('JA Solar',[['JAM66D45-605/LB',605,47.90,16.00,39.60,15.28],['JAM66D45-610/LB',610,48.10,16.05,39.77,15.34],['JAM66D45-615/LB',615,48.30,16.10,39.96,15.39],['JAM66D45-620/LB',620,48.50,16.13,40.21,15.42],['JAM66D45-625/LB',625,48.70,16.15,40.45,15.45],['JAM66D45-630/LB',630,48.90,16.18,40.70,15.48]],1500,35,-0.25,0.045);
+grp('Jinko',[['JKM710N-66HL5-BDV',710,48.73,18.53,40.65,17.47],['JKM715N-66HL5-BDV',715,48.88,18.60,40.77,17.54],['JKM720N-66HL5-BDV',720,49.04,18.67,40.89,17.61],['JKM725N-66HL5-BDV',725,49.20,18.74,41.00,17.69],['JKM730N-66HL5-BDV',730,49.36,18.81,41.11,17.76],['JKM735N-66HL5-BDV',735,49.52,18.88,41.23,17.83]],1500,35,-0.25,0.045);
+grp('LONGi',[['LR7-72HTH-600M',600,52.51,14.44,44.19,13.58],['LR7-72HTH-605M',605,52.27,14.74,44.03,13.75],['LR7-72HTH-610M',610,52.42,14.80,44.18,13.81],['LR7-72HTH-615M',615,52.57,14.87,44.33,13.88],['LR7-72HTH-620M',620,52.72,14.93,44.48,13.94],['LR7-72HTH-625M',625,52.87,15.01,44.63,14.01],['LR7-72HTH-630M',630,53.02,15.07,44.78,14.07]],1500,25,-0.23,0.05);
+grp('LONGi',[['LR7-72HVH-620M',620,53.30,14.81,43.96,14.11],['LR7-72HVH-625M',625,53.43,14.90,44.06,14.19],['LR7-72HVH-630M',630,53.50,14.97,44.16,14.27],['LR7-72HVH-635M',635,53.60,15.05,44.26,14.35],['LR7-72HVH-640M',640,53.70,15.13,44.36,14.43],['LR7-72HVH-645M',645,53.80,15.21,44.46,14.51],['LR7-72HVH-650M',650,53.90,15.29,44.56,14.59],['LR7-72HVH-655M',655,54.00,15.37,44.66,14.67]],1500,25,-0.20,0.05);
+grp('Astronergy',[['CHSM66N(DG)/F-BH-710',710,48.77,18.48,40.48,17.54],['CHSM66N(DG)/F-BH-715',715,48.97,18.53,40.65,17.59],['CHSM66N(DG)/F-BH-720',720,49.17,18.58,40.81,17.64],['CHSM66N(DG)/F-BH-725',725,49.37,18.63,40.98,17.69],['CHSM66N(DG)/F-BH-730',730,49.57,18.67,41.24,17.70],['CHSM66N(DG)/F-BH-735',735,49.77,18.72,41.41,17.75]],1500,35,-0.25,0.043);
+const mkMod=(r,src)=>({id:r[0]+' '+r[1],fab:r[0],modelo:r[1],pmax:r[2],voc:r[3],isc:r[4],vmp:r[5],imp:r[6],vsis:r[7],fus:r[8],bvoc:r[9],aisc:r[10],src:src||'WEG SOLARBOX (Base Universal)'});
+const MODS=MOD_RAW.map(r=>mkMod(r));
+
+/* ---------- ABNT NBR 5410: capacidade de condução (A), Cu, 30 °C ambiente / 20 °C solo (tabelas 36 e 37) ---------- */
+const SECS=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240];
+const IZ={
+ PVC:{A1:{2:[14.5,19.5,26,34,46,61,80,99,119,151,182,210,240,273,321],3:[13.5,18,24,31,42,56,73,89,108,136,164,188,216,245,286]},
+      A2:{2:[14,18.5,25,32,43,57,75,92,110,139,167,192,219,248,291],3:[13,17.5,23,29,39,52,68,83,99,125,150,172,196,223,261]},
+      B1:{2:[17.5,24,32,41,57,76,101,125,151,192,232,269,309,353,415],3:[15.5,21,28,36,50,68,89,110,134,171,207,239,275,314,370]},
+      B2:{2:[16.5,23,30,38,52,69,90,111,133,168,201,232,265,300,351],3:[15,20,27,34,46,62,80,99,118,149,179,206,236,268,313]},
+      C:{2:[19.5,27,36,46,63,85,112,138,168,213,258,299,344,392,461],3:[17.5,24,32,41,57,76,96,119,144,184,223,259,299,341,403]},
+      D:{2:[22,29,38,47,63,81,104,125,148,183,216,246,278,312,361],3:[18,24,31,39,52,67,86,103,122,151,179,203,230,258,297]}},
+ EPR:{A1:{2:[19,26,35,45,61,81,106,131,158,200,241,278,318,362,424],3:[17,23,31,40,54,73,95,117,141,179,216,249,285,324,380]},
+      A2:{2:[18.5,25,33,42,57,76,99,121,145,183,220,253,290,329,386],3:[16.5,22,30,38,51,68,89,109,130,164,197,227,259,295,346]},
+      B1:{2:[23,31,42,54,75,100,133,164,198,253,306,354,407,464,546],3:[20,28,37,48,66,88,117,144,175,222,269,312,358,408,481]},
+      B2:{2:[22,30,40,51,69,91,119,146,175,221,265,305,349,395,462],3:[19.5,26,35,44,60,80,105,128,154,194,233,268,307,348,407]},
+      C:{2:[24,33,45,58,80,107,138,171,209,269,328,382,441,506,599],3:[22,30,40,52,71,96,119,147,179,229,278,322,371,424,500]},
+      D:{2:[26,34,44,56,73,95,121,146,173,213,252,287,324,363,419],3:[22,29,37,46,61,79,101,122,144,178,211,240,271,304,351]}}};
+const DISJ=[6,10,13,16,20,25,32,40,50,63,70,80,90,100,125,150,160,175,200,225,250];
+const FUS=[10,12,15,16,20,25,30,32,35,40];
+
+
+/* ---------- Importação da Base Universal (CSV com ; e decimal ,) ----------
+   Mesmo formato de datasheets/inversores_solarbox.csv e modulos_solarbox.csv. Campo "-" ou vazio = não consta no datasheet:
+   nunca é estimado. Linha sem um campo obrigatório para o cálculo fica de fora e é listada com o motivo. */
+const fnum=v=>{v=String(v==null?'':v).trim();if(!v||v==='-')return null;const m=v.replace(/\./g,'').match(/-?\d+(?:,\d+)?/)||v.match(/-?\d+(?:\.\d+)?/);if(!m)return null;return +m[0].replace(',','.')};
+const fnum2=v=>{v=String(v==null?'':v).trim();if(!v||v==='-')return null;const m=v.match(/-?\d+(?:[.,]\d+)?/);return m?+m[0].replace(',','.'):null};
+function farr(v,n){v=String(v==null?'':v).trim();if(!v||v==='-')return null;
+  let m;if((m=v.match(/^\s*(\d+(?:[.,]\d+)?)(\s*\/\s*\d+(?:[.,]\d+)?)+/)))return v.match(/\d+(?:[.,]\d+)?/g).slice(0,n||99).map(x=>+x.replace(',','.')).slice(0,(v.split('/').length));
+  if((m=v.match(/A:\s*(\d+)\s*\/\s*B:\s*(\d+)/)))return[+m[1],+m[2]];
+  if((m=v.match(/(\d+)\s*entradas no total/))&&n&&(+m[1])%n===0)return (+m[1])/n;
+  return fnum2(v)}
+function splitCSV(t){const L=String(t).replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!L.length)return{h:[],rows:[]};
+  const sep=L[0].includes(';')?';':',';const h=L[0].split(sep).map(x=>x.trim().toLowerCase());return{h,rows:L.slice(1).map(l=>{const c=l.split(sep);const o={};h.forEach((k,i)=>o[k]=(c[i]||'').trim());return o})}}
+const col=(o,...ks)=>{for(const k of ks){if(o[k]!=null&&o[k]!=='')return o[k]}return ''};
+function parseInvCSV(text,fonte){const {h,rows}=splitCSV(text),out=[],skip=[];
+  if(!h.includes('modelo')||!h.some(k=>/vcc_max/.test(k)))return{items:[],skip:[{modelo:'(arquivo)',motivo:'cabeçalho não é o de inversores da Base Universal'}],tipo:'inv'};
+  for(const o of rows){const modelo=col(o,'modelo');if(!modelo)continue;
+    const fam=col(o,'familia','família'),nm=fnum2(col(o,'n_mppt')),fx=String(col(o,'faixa_mppt_v')).match(/(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)/);
+    const fasesTxt=col(o,'fases').toLowerCase(),fases=/tri/.test(fasesTxt)?'trifásico':/bi/.test(fasesTxt)?'bifásico':/mono/.test(fasesTxt)?'monofásico':'';
+    const it={id:modelo,fam:fam||'Base Universal',fab:col(o,'fabricante')||(/^(SIW|CFW)/i.test(modelo)?'WEG':(fam.split(' ')[0]||'')),modelo,
+      kw:fnum2(col(o,'pot_ca_nom_kw')),cc:fnum2(col(o,'pot_cc_max_kwp')),vmax:fnum2(col(o,'vcc_max_v')),mmin:fx?+fx[1].replace(',','.'):null,mmax:fx?+fx[2].replace(',','.'):null,
+      vpart:fnum2(col(o,'v_partida_v')),nmppt:nm,str:farr(col(o,'strings_por_mppt'),nm),imax:farr(col(o,'i_max_entrada_por_mppt_a'),nm),isc:farr(col(o,'isc_max_por_mppt_a'),nm),
+      vca:col(o,'vca_nom'),fases,ica:fnum2(col(o,'i_ca_max_a')),obs:col(o,'observacoes','observações'),src:(fonte||'Base Universal')+(col(o,'arquivo_fonte')?' · '+col(o,'arquivo_fonte'):'')};
+    const falta=[];[['kw','potência CA'],['vmax','Vcc máx.'],['mmin','faixa MPPT'],['nmppt','nº de MPPT'],['str','strings por MPPT'],['imax','corrente por MPPT'],['ica','corrente CA máx.']].forEach(([k,l])=>{if(it[k]==null)falta.push(l)});
+    if(!fases)falta.push('fases');
+    if(falta.length)skip.push({modelo,motivo:'sem '+falta.join(', ')});else out.push(it)}
+  return{items:out,skip,tipo:'inv'}}
+function parseModCSV(text,fonte){const {h,rows}=splitCSV(text),out=[],skip=[];
+  if(!h.includes('pmax_w')||!h.includes('voc_v'))return{items:[],skip:[{modelo:'(arquivo)',motivo:'cabeçalho não é o de módulos da Base Universal'}],tipo:'mod'};
+  for(const o of rows){const modelo=col(o,'modelo');if(!modelo)continue;const fab=col(o,'fabricante');
+    const it={id:fab+' '+modelo,fab,modelo,pmax:fnum2(col(o,'pmax_w')),voc:fnum2(col(o,'voc_v')),isc:fnum2(col(o,'isc_a')),vmp:fnum2(col(o,'vmp_v')),imp:fnum2(col(o,'imp_a')),
+      vsis:fnum2(col(o,'tensao_max_sist_v')),fus:fnum2(col(o,'fusivel_a')),bvoc:fnum2(col(o,'coef_voc_pct_c')),aisc:fnum2(col(o,'coef_isc_pct_c')),src:(fonte||'Base Universal')+(col(o,'arquivo_fonte')?' · '+col(o,'arquivo_fonte'):'')};
+    const falta=[];[['pmax','Pmax'],['voc','Voc'],['isc','Isc'],['vmp','Vmp'],['imp','Imp'],['vsis','tensão máx. do sistema'],['fus','fusível série'],['bvoc','coef. de Voc']].forEach(([k,l])=>{if(it[k]==null)falta.push(l)});
+    if(falta.length)skip.push({modelo:it.id,motivo:'sem '+falta.join(', ')});else out.push(it)}
+  return{items:out,skip,tipo:'mod'}}
+function detectCSV(text){const h=splitCSV(String(text).split(/\r?\n/)[0]+'\n').h;return h.includes('pmax_w')?'mod':h.some(k=>/vcc_max/.test(k))?'inv':''}
+
+/* ---------- utilidades ---------- */
+const num=v=>{if(v==null||v==='')return NaN;if(typeof v==='number')return v;v=String(v).trim();if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');return +v};
+const ok=v=>typeof v==='number'&&isFinite(v);
+const nf=(v,d=0)=>ok(v)?v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pm=(v,i)=>Array.isArray(v)?v[i]:v;
+
+/* ---------- Coordenadas ---------- */
+function parseCoord(q){
+  q=String(q||'').trim();if(!q)return null;let m;
+  if((m=q.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)))return[+m[1],+m[2]];
+  if((m=q.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/)))return[+m[1],+m[2]];
+  if((m=q.match(/[?&](?:q|query|ll|center|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i)))return[+m[1],+m[2]];
+  const dms=/(\d{1,3})\s*[°º]\s*(\d{1,2})\s*['′’]\s*(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|'')?\s*([NSns])[\s,;]+(\d{1,3})\s*[°º]\s*(\d{1,2})\s*['′’]\s*(\d{1,2}(?:[.,]\d+)?)\s*(?:["″”]|'')?\s*([EWOLewol])/;
+  if((m=q.match(dms))){const a=(+m[1])+(+m[2])/60+num(m[3])/3600,b=(+m[5])+(+m[6])/60+num(m[7])/3600;
+    return[(/[Ss]/.test(m[4])?-a:a),(/[WwOo]/.test(m[8])?-b:b)]}
+  if((m=q.match(/^\s*(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)\s*$/)))return[+m[1].replace(',','.'),+m[2].replace(',','.')];
+  if((m=q.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/)))return[+m[1],+m[2]];
+  return null;
+}
+function dms(v,pos,neg){const s=v<0?neg:pos;v=Math.abs(v);let d=Math.floor(v),mi=Math.floor((v-d)*60),se=((v-d)*60-mi)*60;
+  se=Math.round(se*100)/100;if(se>=60){se=0;mi++}if(mi>=60){mi=0;d++}
+  return `${d}°${String(mi).padStart(2,'0')}'${se.toFixed(2).padStart(5,'0').replace('.',',')}"${s}`}
+/* UTM no elipsoide GRS80 (SIRGAS 2000, datum oficial do Brasil, IBGE R.PR 1/2005), k0 = 0,9996 */
+function utm(lat,lon){
+  const a=6378137,f=1/298.257222101,k0=0.9996,e2=f*(2-f),ep2=e2/(1-e2);
+  const zone=Math.floor((lon+180)/6)+1,lon0=zone*6-183;
+  const p=lat*Math.PI/180,l=(lon-lon0)*Math.PI/180;
+  const N=a/Math.sqrt(1-e2*Math.sin(p)**2),T=Math.tan(p)**2,C=ep2*Math.cos(p)**2,A=Math.cos(p)*l;
+  const e4=e2*e2,e6=e4*e2;
+  const M=a*((1-e2/4-3*e4/64-5*e6/256)*p-(3*e2/8+3*e4/32+45*e6/1024)*Math.sin(2*p)+(15*e4/256+45*e6/1024)*Math.sin(4*p)-(35*e6/3072)*Math.sin(6*p));
+  const E=k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep2)*A**5/120)+500000;
+  let Nn=k0*(M+N*Math.tan(p)*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep2)*A**6/720));
+  if(lat<0)Nn+=10000000;
+  return {E,N:Nn,zone,mc:lon0,hem:lat<0?'S':'N'};
+}
+
+/* ---------- Conexões ---------- */
+const CON={'F+N':['L1','N'],'F+F':['L1','L2'],'F+F+N':['L1','L2','N'],'3F+N':['L1','L2','L3','N'],'3F':['L1','L2','L3']};
+const PAD={mono:['L1','N'],bi:['L1','L2','N'],tri:['L1','L2','L3','N']};
+const PADTXT={mono:'Monofásico',bi:'Bifásico',tri:'Trifásico'};
+const conDefault=inv=>!inv?'F+N':inv.fases==='trifásico'?'3F+N':inv.fases==='bifásico'?'F+F+N':'F+N';
+const TENS={'127/220':[127,220],'220/380':[220,380],'230/400':[230,400],'254/440':[254,440]};
+
+/* ---------- Cálculo ---------- */
+function calc(S,lib){
+  const inv=lib.inv(S.inv.id),mod=lib.mod(S.mod.id),R={inv,mod,checks:[],mp:[],ok:true};
+  const ck=(st,grp,txt,ref)=>R.checks.push({st,grp,txt,ref});
+  const tmin=num(S.temp.tmin),tmax=num(S.temp.tmax);
+  R.tmin=tmin;R.tmax=tmax;
+  if(!inv)ck(null,'Equipamentos','Escolha o inversor na base (ou cadastre pelo datasheet).','');
+  if(!mod)ck(null,'Equipamentos','Escolha o módulo na base (ou cadastre pelo datasheet).','');
+  const nm=inv?inv.nmppt:0;R.nmod=0;R.nstr=0;
+  for(let i=0;i<nm;i++){
+    const c=S.mppt[i]||{ns:0,n:0},ns=Math.max(0,Math.floor(num(c.ns)||0)),n=Math.max(0,Math.floor(num(c.n)||0));
+    const x={i,ns,n,maxStr:pm(inv.str,i),imax:pm(inv.imax,i),iscMax:pm(inv.isc,i)};
+    if(ns>0&&n>0&&mod){
+      x.vocStc=n*mod.voc;x.vmpStc=n*mod.vmp;
+      x.vocMax=ok(tmin)?n*mod.voc*(1+mod.bvoc/100*(tmin-25)):NaN;
+      x.vmpHot=ok(tmax)?n*mod.vmp*(1+mod.bvoc/100*(tmax-25)):NaN;
+      x.vmpCold=ok(tmin)?n*mod.vmp*(1+mod.bvoc/100*(tmin-25)):NaN;
+      x.isc=ns*mod.isc;x.imp=ns*mod.imp;x.kwp=ns*n*mod.pmax/1000;
+      R.nmod+=ns*n;R.nstr+=ns;
+      /* proteção de sobrecorrente de string (ABNT NBR 16690, alinhada à IEC 62548): exigida quando (Np−1)·1,25·Isc > corrente reversa suportada (fusível série máx. do datasheet) */
+      x.fusReq=ns>=3&&(ns-1)*1.25*mod.isc>mod.fus;
+      if(x.fusReq){const lo=1.5*mod.isc,hi=Math.min(2.4*mod.isc,mod.fus);x.fusIn=FUS.find(v=>v>=lo&&v<=hi)||null;x.fusLo=lo;x.fusHi=hi}
+    }
+    R.mp.push(x);
+  }
+  R.kwp=mod?R.nmod*mod.pmax/1000:0;
+  R.used=R.mp.filter(x=>x.ns>0&&x.n>0);
+  if(inv&&mod){
+    if(!R.used.length)ck(null,'Arranjo','Informe strings e módulos por string em pelo menos um MPPT.','');
+    if(!ok(tmin))ck(null,'Arranjo','Informe a temperatura mínima do local para corrigir a Voc.','NBR 16690');
+    if(!ok(tmax))ck(null,'Arranjo','Informe a temperatura máxima de célula para corrigir a Vmp.','NBR 16690');
+    for(const x of R.used){const t=`MPPT ${x.i+1} (${x.ns}×${x.n})`;
+      if(ok(x.maxStr)&&x.ns>x.maxStr)ck(false,'Arranjo',`${t}: ${x.ns} strings, o inversor aceita ${x.maxStr} por MPPT.`,'Datasheet do inversor');
+      if(ok(x.vocMax)){ck(x.vocMax<=inv.vmax,'Tensão',`${t}: Voc a ${nf(tmin,0)} °C = ${nf(x.vocMax,1)} V ${x.vocMax<=inv.vmax?'≤':'>'} ${nf(inv.vmax)} V (Vcc máx. do inversor).`,'NBR 16690 · datasheet');
+        ck(x.vocMax<=mod.vsis,'Tensão',`${t}: Voc a ${nf(tmin,0)} °C = ${nf(x.vocMax,1)} V ${x.vocMax<=mod.vsis?'≤':'>'} ${nf(mod.vsis)} V (tensão máx. do sistema do módulo).`,'Datasheet do módulo');
+        if(ok(x.vmpCold))ck(x.vmpCold<=inv.mmax?true:'warn','Tensão',`${t}: Vmp a ${nf(tmin,0)} °C = ${nf(x.vmpCold,1)} V ${x.vmpCold<=inv.mmax?'dentro':'acima'} do MPPT máx. (${nf(inv.mmax)} V).`,'Datasheet')}
+      if(ok(x.vmpHot))ck(x.vmpHot>=inv.mmin,'Tensão',`${t}: Vmp a ${nf(tmax,0)} °C = ${nf(x.vmpHot,1)} V ${x.vmpHot>=inv.mmin?'≥':'<'} ${nf(inv.mmin)} V (MPPT mín.). Corrigida pelo coef. de Voc.`,'NBR 16690 · datasheet');
+      if(ok(inv.vpart))ck(x.vmpStc>=inv.vpart?true:'warn','Tensão',`${t}: Vmp STC = ${nf(x.vmpStc,1)} V ${x.vmpStc>=inv.vpart?'≥':'<'} ${nf(inv.vpart)} V (tensão de partida).`,'Datasheet');
+      else ck(null,'Tensão',`${t}: o datasheet não informa a tensão de partida.`,'Datasheet');
+      if(ok(x.iscMax))ck(x.isc<=x.iscMax,'Corrente',`${t}: Isc = ${nf(x.isc,2)} A ${x.isc<=x.iscMax?'≤':'>'} ${nf(x.iscMax,1)} A (Isc máx. por MPPT).`,'Datasheet do inversor');
+      else ck(null,'Corrente',`${t}: o datasheet não informa a Isc máx. por MPPT; confira no PDF.`,'Datasheet');
+      if(ok(x.imax))ck(x.imp<=x.imax?true:'warn','Corrente',`${t}: Imp = ${nf(x.imp,2)} A ${x.imp<=x.imax?'≤':'>'} ${nf(x.imax,1)} A (corrente máx. de entrada): ${x.imp<=x.imax?'sem limitação':'o inversor limita a corrente (clipping)'}.`,'Datasheet do inversor');
+      if(x.fusReq)ck(x.fusIn?true:false,'Proteção CC',`${t}: fusível de string obrigatório, ${nf(x.fusLo,1)} A ≤ In ≤ ${nf(x.fusHi,1)} A${x.fusIn?` → gPV ${x.fusIn} A`:': nenhum valor comercial cabe'}.`,'NBR 16690');
+    }
+    if(R.used.length){
+      R.ratio=R.kwp/inv.kw;
+      if(ok(inv.cc))ck(R.kwp<=inv.cc,'Potência',`Potência CC ${nf(R.kwp,2)} kWp ${R.kwp<=inv.cc?'≤':'>'} ${nf(inv.cc,2)} kWp (CC máx. do inversor).`,'Datasheet do inversor');
+      else ck(null,'Potência',`Potência CC ${nf(R.kwp,2)} kWp: o datasheet não informa a CC máxima.`,'Datasheet');
+    }
+  }
+  /* ---------- Lado CA ---------- */
+  const tens=TENS[S.padrao.tensao]||null,con=S.ca.conexao||conDefault(inv);
+  R.con=con;R.conds=CON[con]||CON['F+N'];R.padConds=PAD[S.padrao.lig]||PAD.bi;R.tens=tens;
+  const fases=R.conds.filter(c=>c[0]==='L').length;R.fasesInv=fases;
+  R.ucon=tens?(con==='F+N'?tens[0]:tens[1]):NaN;
+  if(inv){
+    const falt=R.conds.filter(c=>!R.padConds.includes(c));
+    if(falt.length)ck(false,'Conexão CA',`A conexão ${con} usa ${falt.join(', ')}, que o padrão ${PADTXT[S.padrao.lig].toLowerCase()} não tem.`,'');
+    if(inv.fases==='trifásico'&&fases<3)ck(false,'Conexão CA','Inversor trifásico exige conexão em 3 fases.','Datasheet');
+    if(inv.fases!=='trifásico'&&fases===3)ck(false,'Conexão CA','Inversor não trifásico ligado em 3 fases.','Datasheet');
+    if(!tens)ck(null,'Conexão CA','Escolha o sistema de tensão da rede no padrão de entrada.','Concessionária');
+    else{const vs=(String(inv.vca).match(/\d{3}/g)||[]).map(Number);const okv=vs.includes(R.ucon);
+      ck(okv?true:'warn','Conexão CA',`Tensão na conexão ${con}: ${R.ucon} V; datasheet: ${inv.vca}. ${okv?'Compatível.':'Confira a faixa de tensão do inversor.'}`,'Datasheet')}
+    R.ib=inv.ica;
+    const ov=num(S.ca.disj);R.inCalc=DISJ.find(v=>v>=R.ib)||null;R.in=ok(ov)&&ov>0?ov:R.inCalc;
+    R.polos=con==='F+N'?2:fases;
+    ck(R.in>=R.ib,'Proteção CA',`Disjuntor do inversor ${R.in} A ≥ Ib ${nf(R.ib,1)} A (corrente CA máx. do datasheet).`,'NBR 5410, 5.3.4.1');
+    const dg=num(S.padrao.dg);
+    if(ok(dg))ck(R.ib<=dg,'Proteção CA',`Corrente do inversor ${nf(R.ib,1)} A ${R.ib<=dg?'≤':'>'} disjuntor geral ${dg} A do padrão.`,'Padrão de entrada');
+    /* condutores CA */
+    const isol=S.ca.isol==='EPR'?'EPR':'PVC',met=IZ[isol][S.ca.metodo]?S.ca.metodo:'B1',cc=R.conds.length===2?2:3;
+    const fct=num(S.ca.fct)||1,fca=num(S.ca.fca)||1,tab=IZ[isol][met][cc];
+    R.isol=isol;R.met=met;R.cc=cc;R.fct=fct;R.fca=fca;
+    let idx=SECS.findIndex((s,i)=>s>=2.5&&tab[i]*fct*fca>=R.in);
+    const so=num(S.ca.sec);
+    if(ok(so)&&so>0){R.sec=so;R.secCalc=idx>=0?SECS[idx]:null;idx=SECS.indexOf(so)}else{R.sec=idx>=0?SECS[idx]:null;R.secCalc=R.sec}
+    R.iz=idx>=0?tab[idx]*fct*fca:NaN;
+    if(ok(R.iz))ck(R.iz>=R.in,'Condutores CA',`Fase ${nf(R.sec)} mm² ${isol} método ${met}, ${cc} carregados: Iz = ${nf(R.iz,1)} A ${R.iz>=R.in?'≥':'<'} In ${R.in} A.`,'NBR 5410, tab. '+(isol==='PVC'?'36':'37')+' e 5.3.4.1');
+    else ck(false,'Condutores CA','Seção de fase fora das tabelas.','NBR 5410');
+    if(R.sec){R.pe=R.sec<=16?R.sec:R.sec<=35?16:SECS.find(s=>s>=R.sec/2);R.neu=R.conds.includes('N')?R.sec:null}
+    const peo=num(S.ca.pe);if(ok(peo)&&peo>0){ck(peo>=R.pe,'Condutores CA',`PE ${nf(peo)} mm² ${peo>=R.pe?'≥':'<'} ${nf(R.pe)} mm² (tabela 58).`,'NBR 5410, tab. 58');R.pe=peo}
+    /* DPS CA */
+    const u0=tens?tens[0]:NaN,uc=num(S.dpsca.uc);R.dpsCaN=R.conds.length;
+    if(ok(u0))ck(uc>=1.1*u0,'Proteção CA',`DPS CA Uc ${nf(uc)} V ${uc>=1.1*u0?'≥':'<'} 1,1 × U0 = ${nf(1.1*u0,0)} V.`,'NBR 5410, tab. 49 (esquema TN)');
+  }
+  /* ---------- Lado CC ---------- */
+  if(inv&&mod&&R.used.length){
+    const vmx=Math.max(...R.used.map(x=>x.vocMax).filter(ok)),imx=Math.max(...R.used.map(x=>1.25*x.isc));
+    R.vocMaxAll=ok(vmx)&&vmx>0?vmx:NaN;
+    const dU=num(S.cc.dpsU),cV=num(S.cc.chaveV),cA=num(S.cc.chaveA);
+    if(ok(R.vocMaxAll)){ck(dU>=R.vocMaxAll,'Proteção CC',`DPS CC Ucpv ${nf(dU)} V ${dU>=R.vocMaxAll?'≥':'<'} Voc máx. ${nf(R.vocMaxAll,1)} V.`,'NBR 16690 · IEC 61643-31');
+      ck(cV>=R.vocMaxAll,'Proteção CC',`Chave seccionadora CC ${nf(cV)} V ${cV>=R.vocMaxAll?'≥':'<'} Voc máx. ${nf(R.vocMaxAll,1)} V.`,'NBR 16690')}
+    ck(cA>=imx,'Proteção CC',`Chave seccionadora CC ${nf(cA)} A ${cA>=imx?'≥':'<'} 1,25 × Isc do MPPT = ${nf(imx,2)} A.`,'NBR 16690');
+    R.icabo=1.25*mod.isc;R.dpsCcN=2*R.used.length;
+  }
+  R.ok=!R.checks.some(c=>c.st===false);R.pend=R.checks.some(c=>c.st===null);
+  return R;
+}
+
+/* ================= Prancha A3 (420 × 297 mm), identidade Impakt Energia Solar ================= */
+const C={nav:'#0B1E6B',ink:'#1A1A1A',red:'#E5341B',yel:'#FFE100',yelS:'#FFF6B0',grid:'#0B1E6B',pos:'#D7261E',neg:'#1A1A1A',pe:'#1E8A3A',neu:'#1F6FD1',ca:'#1A1A1A',mut:'#5A5F73',dash:'#0B1E6B'};
+const FONT="Arial, Helvetica, sans-serif";
+const T=(x,y,s,txt,o={})=>`<text x="${f(x)}" y="${f(y)}" font-size="${s}"${o.b?' font-weight="700"':''}${o.a?` text-anchor="${o.a}"`:''}${o.it?' font-style="italic"':''} fill="${o.c||C.ink}"${o.ls?` letter-spacing="${o.ls}"`:''}${o.rot?` transform="rotate(${o.rot} ${f(x)} ${f(y)})"`:''}>${esc(txt)}</text>`;
+const Ln=(x1,y1,x2,y2,c=C.ink,w=.25,d)=>`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/>`;
+const Rc=(x,y,w,h,o={})=>`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${o.fill||'none'}" stroke="${o.s||'none'}" stroke-width="${o.w||.25}"${o.d?` stroke-dasharray="${o.d}"`:''}${o.rx?` rx="${o.rx}"`:''}/>`;
+const Dot=(x,y,c=C.ink,r=.55)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${c}"/>`;
+const f=v=>(Math.round(v*100)/100).toString();
+const clip=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s};
+
+/* símbolos (fluxo horizontal) */
+function brk(x,y,c=C.ink){ // disjuntor termomagnético entre x-3 e x+3
+  return Ln(x-4.5,y,x-3,y,c)+Dot(x-3,y,c,.45)+Ln(x-3,y,x+2.4,y-2.3,c,.3)+Ln(x+2.4,y-.6,x+3.6,y+.6,c,.3)+Ln(x+2.4,y+.6,x+3.6,y-.6,c,.3)+Ln(x+3,y,x+4.5,y,c);}
+function sec(x,y,c=C.ink){ // seccionadora
+  return Ln(x-4.5,y,x-3,y,c)+Dot(x-3,y,c,.45)+Ln(x-3,y,x+2.4,y-2.3,c,.3)+Ln(x+3,y-.9,x+3,y+.9,c,.35)+Ln(x+3,y,x+4.5,y,c);}
+function fuse(x,y,c=C.ink){return Rc(x-2.2,y-.85,4.4,1.7,{s:c,fill:'#fff',w:.25})+Ln(x-2.2,y,x+2.2,y,c,.2);}
+function gnd(x,y,c=C.ink){return Ln(x,y,x,y+1.6,c)+Ln(x-1.8,y+1.6,x+1.8,y+1.6,c,.3)+Ln(x-1.2,y+2.3,x+1.2,y+2.3,c,.3)+Ln(x-.6,y+3,x+.6,y+3,c,.3);}
+function dpsV(x,y,len,c=C.ink){ // DPS pendurado de y até y+len, terminando em terra
+  const b=y+len*0.35;return Dot(x,y,c,.45)+Ln(x,y,x,b,c)+Rc(x-1.1,b,2.2,3.4,{s:c,fill:'#fff'})+Ln(x-1.1,b+3.4,x+1.1,b,c,.2)+Ln(x,b+3.4,x,y+len,c)+gnd(x,y+len,c);}
+function modBox(x,y,w,h){return Rc(x,y,w,h,{s:C.nav,fill:'#EEF3FF',w:.3})+Ln(x,y+h,x+w,y,C.nav,.15)+Ln(x+w*.62,y+h*.18,x+w*.82,y+h*.18,C.nav,.15);}
+function lead(x,y1,y2,cross,c){const r=.65;let d=`M${f(x)} ${f(y1)}`;cross.filter(cy=>cy>y1+r&&cy<y2-r).sort((a,b)=>a-b).forEach(cy=>{d+=` L${f(x)} ${f(cy-r)} A${r} ${r} 0 0 1 ${f(x)} ${f(cy+r)}`});d+=` L${f(x)} ${f(y2)}`;return `<path d="${d}" fill="none" stroke="${c}" stroke-width=".25"/>`;}
+function ticks(x,y,n,c=C.ink){let s='';for(let i=0;i<n;i++){const xx=x+(i-(n-1)/2)*1.1;s+=Ln(xx-.6,y+1.1,xx+.6,y-1.1,c,.25)}return s;}
+
+/* layout comum dos dois diagramas */
+function lay(R,ox,oy,W,H){
+  const used=R.used.length?R.used:[{i:0,ns:1,n:0,ph:1}];
+  const rows=[];used.forEach(x=>{for(let k=0;k<Math.max(1,x.ns);k++)rows.push({mp:x.i,k,n:x.n})});
+  const top=oy+12,bot=oy+H-6,N=rows.length,pitch=Math.min(24,(bot-top)/Math.max(1,N));
+  const y0=top+((bot-top)-pitch*(N-1))/2;rows.forEach((r,j)=>r.y=y0+j*pitch);
+  const ch=used.map(x=>{const rs=rows.filter(r=>r.mp===x.i);return{x,rows:rs,y:rs.reduce((a,r)=>a+r.y,0)/rs.length}});
+  let yC=ch.reduce((a,c)=>a+c.y,0)/ch.length;yC=Math.max(top+14,Math.min(yC,oy+H-40));
+  const X={rede:ox+7,med:ox+28,dg:ox+42,node:ox+52,qd0:ox+58,qbr:ox+66,qdp:ox+78,qd1:ox+88,inv0:ox+94,inv1:ox+110,sb0:ox+116,sbs:ox+122,sbd:ox+130,sbb:ox+138,sbf:ox+144,sb1:ox+150,st:ox+156};
+  return{rows,ch,pitch,yC,X,top,bot};
+}
+function invBox(L,yA,yB,R,tri){const X=L.X,yt=Math.min(yA,L.yC-9)-4,yb=Math.max(yB,L.yC+9)+4;
+  let s=Rc(X.inv0,yt,X.inv1-X.inv0,yb-yt,{s:C.nav,fill:'#fff',w:.45})+Ln(X.inv0,yb,X.inv1,yt,C.nav,.25)+T(X.inv0+3,yb-2.2,3,'~',{c:C.nav,b:1})+T(X.inv1-4.2,yt+4,3,'=',{c:C.nav,b:1});
+  s+=T((X.inv0+X.inv1)/2,yt-3.6,1.9,'INVERSOR',{a:'middle',b:1,c:C.nav})+T((X.inv0+X.inv1)/2,yt-1.2,1.6,R.inv?clip(R.inv.modelo,22):'escolha o inversor',{a:'middle',c:C.mut});
+  return{s,yt,yb};}
+function redeSym(L,R,S,yA,yB){const X=L.X,aer=S.padrao.rede!=='subterranea';let s='';
+  s+=Ln(X.rede,yA-3,X.rede,yB+3,C.ink,.9);
+  if(aer){const py=yA-14;s+=Ln(X.rede-3,py+3,X.rede-3,yA-3,C.mut,.6)+Ln(X.rede-6,py+3,X.rede,py+3,C.mut,.5)+Dot(X.rede-5.5,py+2.3,C.mut,.5)+Dot(X.rede-.5,py+2.3,C.mut,.5)+T(X.rede-3,py,1.6,'POSTE',{a:'middle',c:C.mut})}
+  else{const gy=yB+6;s+=Ln(X.rede-5,gy,X.med-6,gy,C.mut,.3);for(let x=X.rede-5;x<X.med-6;x+=1.6)s+=Ln(x,gy,x-1.2,gy+1.2,C.mut,.2)}
+  s+=T(X.rede-4,yB+(aer?7:11),1.8,'REDE BT',{b:1,c:C.nav})+T(X.rede-4,yB+(aer?9.4:13.4),1.5,clip(S.cli.conc||'CONCESSIONÁRIA',18),{c:C.nav})+T(X.rede-4,yB+(aer?11.6:15.6),1.4,aer?'Ramal de entrada aéreo':'Ramal de entrada subterrâneo',{c:C.mut,it:1});
+  return s;}
+
+function diagUni(R,S,ox,oy,W,H){
+  const L=lay(R,ox,oy,W,H),X=L.X,y=L.yC;let s='';
+  s+=Rc(ox,oy,W,6,{fill:C.nav})+T(ox+3,oy+4.2,2.6,'DIAGRAMA UNIFILAR',{b:1,c:'#fff',ls:.2})+T(ox+W-3,oy+4.2,1.8,'sem escala',{a:'end',c:'#fff'});
+  const aer=S.padrao.rede!=='subterranea';
+  s+=redeSym(L,R,S,y,y);
+  // ramal até o medidor
+  s+=Ln(X.rede,y,X.med-4,y,C.ca,.35,aer?null:'1.6 .8')+ticks((X.rede+X.med)/2-1,y,R.padConds.length);
+  s+=T((X.rede+X.med)/2-2,y-2.4,1.4,clip(S.padrao.ramal||'ramal',16),{a:'middle',c:C.mut});
+  // padrão de entrada
+  s+=Rc(X.med-7,y-11,X.node-X.med+9,22,{s:C.dash,d:'1.2 .8',w:.25})+T(X.med-6,y-12,1.7,'PADRÃO DE ENTRADA',{b:1,c:C.nav});
+  s+=`<circle cx="${f(X.med)}" cy="${f(y)}" r="3.6" fill="#fff" stroke="${C.ink}" stroke-width=".3"/>`+T(X.med,y+.7,1.7,'kWh',{a:'middle',b:1});
+  s+=T(X.med,y+6,1.4,'Medidor bidirecional',{a:'middle',c:C.mut});
+  s+=Ln(X.med+3.6,y,X.dg-4.5,y,C.ca,.35)+brk(X.dg,y)+T(X.dg,y-3.6,1.5,`DG ${S.padrao.dg||'—'} A · ${({mono:'1P',bi:'2P',tri:'3P'})[S.padrao.lig]}`,{a:'middle'});
+  s+=Ln(X.dg+4.5,y,X.node,y,C.ca,.35)+Dot(X.node,y);
+  s+=Ln(X.node,y,X.node,y-14,C.ca,.3)+`<path d="M${f(X.node-1)} ${f(y-12.5)} L${f(X.node)} ${f(y-14.5)} L${f(X.node+1)} ${f(y-12.5)}" fill="none" stroke="${C.ink}" stroke-width=".3"/>`+T(X.node,y-15.6,1.4,'Cargas da UC',{a:'middle',c:C.mut});
+  // aterramento do padrão
+  s+=Ln(X.node-6,y,X.node-6,y+8,C.pe,.3)+Dot(X.node-6,y)+gnd(X.node-6,y+8,C.pe)+T(X.node-6,y+14,1.4,'Neutro aterrado',{a:'middle',c:C.mut})+T(X.node-6,y+15.8,1.3,clip(S.padrao.haste||'haste',26),{a:'middle',c:C.mut});
+  // circuito do inversor até QDCA
+  s+=Ln(X.node,y,X.qbr-4.5,y,C.ca,.35)+ticks(X.node+3.2,y,R.conds.length);
+  // QDCA
+  s+=Rc(X.qd0,y-11,X.qd1-X.qd0,30,{s:C.dash,d:'1.2 .8'})+T(X.qd0+1,y-12,1.7,'QDCA',{b:1,c:C.nav});
+  s+=brk(X.qbr,y)+T(X.qbr,y-3.6,1.5,`${R.in||'—'} A · ${R.polos||'—'}P`,{a:'middle'});
+  s+=Ln(X.qbr+4.5,y,X.inv0,y,C.ca,.35);
+  s+=dpsV(X.qdp,y,12)+T(X.qdp+2,y+7,1.4,`${R.dpsCaN||'—'}× DPS CA`,{c:C.ink})+T(X.qdp+2,y+8.8,1.3,`${S.dpsca.uc} V · ${S.dpsca.cls}`,{c:C.mut});
+  const cab=R.sec?`${R.conds.length}#${nf(R.sec,R.sec%1?1:0)} mm² + PE #${nf(R.pe,R.pe%1?1:0)} mm²`:'condutores: escolha o inversor';
+  s+=T((X.node+X.qd0)/2+1,y+3.2,1.35,clip(R.con+' ',12),{a:'middle',c:C.mut})+T(X.qd0,y+21.8,1.35,cab,{c:C.mut,a:'start'});
+  s+=ticks(X.qd1+2.5,y,R.conds.length);
+  // inversor
+  const ys=L.ch.map(c=>c.y),ib=invBox(L,Math.min(...ys),Math.max(...ys),R);s+=ib.s;
+  // string box
+  const sbT=Math.min(...L.rows.map(r=>r.y))-7,sbB=Math.max(...L.rows.map(r=>r.y))+9;
+  s+=Rc(X.sb0,sbT,X.sb1-X.sb0,sbB-sbT,{s:C.dash,d:'1.2 .8'})+T(X.sb0+1,sbT-1,1.7,'STRING BOX',{b:1,c:C.nav});
+  L.ch.forEach(c=>{const x=c.x,cy=c.y;
+    s+=Ln(X.inv1,cy,X.sbs-4.5,cy,C.pos,.35)+T(X.inv1+.6,cy-1,1.3,`MPPT ${x.i+1}`,{c:C.nav,b:1})+ticks(X.inv1+4.2,cy+1.6,2,C.pos);
+    s+=sec(X.sbs,cy,C.pos)+Ln(X.sbs+4.5,cy,X.sbb,cy,C.pos,.35);
+    s+=Dot(X.sbd,cy,C.pos)+Ln(X.sbd,cy,X.sbd,cy+1.6,C.pos)+Rc(X.sbd-1.3,cy+1.6,2.6,2.6,{s:C.ink,fill:'#fff'})+T(X.sbd,cy+3.5,1,'DPS',{a:'middle',b:1})+gnd(X.sbd,cy+4.2,C.pe);
+    const rs=c.rows;if(rs.length>1)s+=Ln(X.sbb,rs[0].y,X.sbb,rs[rs.length-1].y,C.pos,.35);
+    rs.forEach((r,k)=>{s+=Dot(X.sbb,r.y,C.pos,.4)+Ln(X.sbb,r.y,X.st,r.y,C.pos,.35);if(x.fusReq)s+=fuse(X.sbf,r.y,C.pos)});
+  });
+  s+=T(X.sbs,sbB-1.6,1.3,`Chave ${S.cc.chaveV} V/${S.cc.chaveA} A`,{a:'middle',c:C.mut});
+  // strings
+  L.rows.forEach((r,j)=>{const x=X.st,bh=Math.min(4.6,L.pitch*.55);
+    s+=modBox(x,r.y-bh/2,5,bh)+Ln(x+5,r.y,x+7,r.y,C.ink,.2,'.5 .5')+modBox(x+7,r.y-bh/2,5,bh)+Ln(x+12,r.y,x+14,r.y,C.ink,.2,'.5 .5')+modBox(x+14,r.y-bh/2,5,bh);
+    const gl=L.rows.slice(0,j+1).length;s+=T(x+20.5,r.y-.3,1.55,`String ${gl}`,{b:1})+T(x+20.5,r.y+1.7,1.4,r.n?`${r.n} módulos · MPPT ${r.mp+1}`:'—',{c:C.mut});
+  });
+  return s;
+}
+
+function diagTri(R,S,ox,oy,W,H){
+  const L=lay(R,ox,oy,W,H),X=L.X;let s='';
+  s+=Rc(ox,oy,W,6,{fill:C.nav})+T(ox+3,oy+4.2,2.6,'DIAGRAMA TRIFILAR (MULTIFILAR)',{b:1,c:'#fff',ls:.2})+T(ox+W-3,oy+4.2,1.8,'sem escala',{a:'end',c:'#fff'});
+  const order=['L1','L2','L3','N','PE'],present=order.filter(n=>n==='PE'||R.padConds.includes(n)||R.conds.includes(n));
+  const sp=2.4,yy={};present.forEach((n,i)=>yy[n]=L.yC-(present.length-1)*sp/2+i*sp);
+  const col=n=>n==='N'?C.neu:n==='PE'?C.pe:C.ca,aer=S.padrao.rede!=='subterranea';
+  const yA=yy[present[0]],yB=yy[present[present.length-1]];
+  s+=redeSym(L,R,S,yA,yy[R.padConds[R.padConds.length-1]]);
+  // rede → medidor → DG → nó
+  R.padConds.forEach(n=>{const y=yy[n];s+=Ln(X.rede,y,X.node,y,col(n),.3,(!aer&&true)?null:null);
+    if(!aer)s+=Ln(X.rede,y,X.med-4,y,'#fff',.35)+Ln(X.rede,y,X.med-4,y,col(n),.3,'1.4 .7');
+    s+=T(X.rede+1.2,y-.4,1.25,n,{c:col(n),b:1})});
+  const pt=yy[R.padConds[0]]-3,pb=yy[R.padConds[R.padConds.length-1]]+3;
+  s+=Rc(X.med-7,pt-9,X.node-X.med+10,pb-pt+22,{s:C.dash,d:'1.2 .8'})+T(X.med-6,pt-10,1.7,'PADRÃO DE ENTRADA',{b:1,c:C.nav});
+  s+=Rc(X.med-3.2,pt,6.4,pb-pt,{s:C.ink,fill:'#fff',w:.3})+T(X.med,(pt+pb)/2+.6,1.5,'kWh',{a:'middle',b:1})+T(X.med,pb+2.4,1.3,'Medidor bidirecional',{a:'middle',c:C.mut});
+  R.padConds.filter(n=>n[0]==='L').forEach(n=>{s+=Rc(X.dg-4.6,yy[n]-.35,9.2,.7,{fill:'#fff'})+brk(X.dg,yy[n])});
+  const lf=R.padConds.filter(n=>n[0]==='L');if(lf.length>1)s+=Ln(X.dg,yy[lf[0]]-1.6,X.dg,yy[lf[lf.length-1]]-1.2,C.ink,.2,'.6 .5');
+  s+=T(X.dg,pt-2,1.4,`DG ${S.padrao.dg||'—'} A`,{a:'middle'});
+  // aterramento do neutro no padrão (TN-C-S)
+  const xg=X.node-5;if(yy.N!=null){s+=Dot(xg,yy.N,C.neu)+Ln(xg,yy.N,xg,pb+8,C.pe,.3)+gnd(xg,pb+8,C.pe)+T(xg,pb+16.6,1.3,clip(S.padrao.haste||'haste',26),{a:'middle',c:C.mut})}
+  // saída para cargas
+  s+=Ln(X.node,yA-1,X.node,yA-9,C.ca,.3)+`<path d="M${f(X.node-1)} ${f(yA-7.5)} L${f(X.node)} ${f(yA-9.5)} L${f(X.node+1)} ${f(yA-7.5)}" fill="none" stroke="${C.ink}" stroke-width=".3"/>`+T(X.node,yA-10.6,1.4,'Cargas da UC',{a:'middle',c:C.mut});
+  R.padConds.forEach(n=>{if(R.conds.includes(n))s+=Dot(X.node,yy[n],col(n),.45)});
+  // circuito do inversor
+  R.conds.forEach(n=>{s+=Ln(X.node,yy[n],X.inv0,yy[n],col(n),.3)});
+  // PE: do aterramento até o inversor
+  s+=Ln(xg,yy.PE,X.inv0,yy.PE,C.pe,.3)+Dot(xg,yy.PE,C.pe)+T(X.qd1+1,yy.PE-.4,1.25,'PE',{c:C.pe,b:1});
+  if(yy.N==null)s+=Ln(xg,yy.PE,xg,pb+8,C.pe,.3)+gnd(xg,pb+8,C.pe);
+  // QDCA
+  s+=Rc(X.qd0,yA-9,X.qd1-X.qd0,yB-yA+28,{s:C.dash,d:'1.2 .8'})+T(X.qd0+1,yA-10,1.7,'QDCA',{b:1,c:C.nav});
+  const poles=R.con==='F+N'?['L1','N']:R.conds.filter(n=>n[0]==='L');
+  poles.forEach(n=>{s+=Rc(X.qbr-4.6,yy[n]-.35,9.2,.7,{fill:'#fff'})+brk(X.qbr,yy[n],col(n))});
+  if(poles.length>1)s+=Ln(X.qbr,yy[poles[0]]-1.6,X.qbr,yy[poles[poles.length-1]]-1.2,C.ink,.2,'.6 .5');
+  s+=T(X.qbr,yA-3,1.4,`${R.in||'—'} A · ${R.polos||'—'}P`,{a:'middle'});
+  // DPS CA: um por condutor vivo; o condutor entra por cima, a saída de terra sai por baixo para a barra de terra do QDCA,
+  // e a barra se liga ao PE por um condutor próprio. Cruzamentos com outros condutores em salto (sem conexão).
+  const dy=yB+4,live=R.conds,xs=live.map((n,i)=>X.qdp-2.6+i*2.8),xb=xs[xs.length-1]+3;
+  live.forEach((n,i)=>{const x=xs[i],cr=present.filter(m=>m!==n&&yy[m]>yy[n]).map(m=>yy[m]);
+    s+=Dot(x,yy[n],col(n),.45)+lead(x,yy[n],dy,cr,col(n))+Rc(x-.9,dy,1.8,3.2,{s:C.ink,fill:'#fff',w:.25})+Ln(x-.9,dy+3.2,x+.9,dy,C.ink,.15)+Ln(x,dy+3.2,x,dy+5.4,C.pe,.3)});
+  s+=Ln(xs[0]-.8,dy+5.4,xb,dy+5.4,C.pe,.55)+Ln(xb,dy+5.4,xb,yy.PE,C.pe,.3)+Dot(xb,yy.PE,C.pe,.45)+Dot(xb,dy+5.4,C.pe,.4);
+  s+=T(xs[0]-.8,dy+7.4,1.15,'Barra de terra (PE)',{c:C.pe});
+  s+=T(X.qd0+1,dy+10.4,1.3,`${live.length}× DPS CA · Uc ${S.dpsca.uc} V · In ${S.dpsca.in} kA · Imax ${S.dpsca.imax} kA`,{c:C.mut});
+  const cab=R.sec?`#${nf(R.sec,R.sec%1?1:0)} mm² (fase${R.neu?'/neutro':''}) · PE #${nf(R.pe,R.pe%1?1:0)} mm² · ${R.isol}`:'';
+  s+=T(X.qd0+1,dy+12.3,1.3,cab,{c:C.mut});
+  // inversor
+  const ys=L.ch.map(c=>c.y),ib=invBox(L,Math.min(...ys)-1.4,Math.max(...ys)+1.4,R,1);s+=ib.s;
+  // CC por string
+  const sbT=Math.min(...L.rows.map(r=>r.y))-7,sbB=Math.max(...L.rows.map(r=>r.y))+9;
+  s+=Rc(X.sb0,sbT,X.sb1-X.sb0,sbB-sbT,{s:C.dash,d:'1.2 .8'})+T(X.sb0+1,sbT-1,1.7,'STRING BOX',{b:1,c:C.nav});
+  const d=1.2;
+  L.ch.forEach(c=>{const x=c.x,cy=c.y,yp=cy-d,yn=cy+d;
+    s+=Ln(X.inv1,yp,X.sbs-4.5,yp,C.pos,.3)+Ln(X.inv1,yn,X.sbs-4.5,yn,C.neg,.3)+T(X.inv1+.6,yp-.8,1.25,`MPPT ${x.i+1}`,{c:C.nav,b:1});
+    s+=sec(X.sbs,yp,C.pos)+sec(X.sbs,yn,C.neg)+Ln(X.sbs,yp-2,X.sbs,yn-1.4,C.ink,.15,'.5 .4');
+    s+=Ln(X.sbs+4.5,yp,X.sbb,yp,C.pos,.3)+Ln(X.sbs+4.5,yn,X.sbb+2,yn,C.neg,.3);
+    { // DPS CC: um por polo; polo entra por cima, terra sai por baixo; o + salta o condutor −
+      const xa=X.sbd-1.4,xn=X.sbd+1.4,yd=yn+1.6;
+      s+=Dot(xa,yp,C.pos,.4)+lead(xa,yp,yd,[yn],C.pos)+Dot(xn,yn,C.neg,.4)+Ln(xn,yn,xn,yd,C.neg,.25);
+      [xa,xn].forEach(xx=>{s+=Rc(xx-.8,yd,1.6,2.6,{s:C.ink,fill:'#fff',w:.22})+Ln(xx-.8,yd+2.6,xx+.8,yd,C.ink,.15)+Ln(xx,yd+2.6,xx,yd+3.8,C.pe,.28)});
+      s+=Ln(xa,yd+3.8,xn,yd+3.8,C.pe,.45)+gnd(X.sbd,yd+3.8,C.pe)+T(xn+1.2,yd+2,1,'DPS',{b:1});
+    }
+    const rs=c.rows;if(rs.length>1){s+=Ln(X.sbb,rs[0].y-d,X.sbb,rs[rs.length-1].y-d,C.pos,.3)+Ln(X.sbb+2,rs[0].y+d,X.sbb+2,rs[rs.length-1].y+d,C.neg,.3)}
+    rs.forEach(r=>{s+=Dot(X.sbb,r.y-d,C.pos,.35)+Dot(X.sbb+2,r.y+d,C.neg,.35)+Ln(X.sbb,r.y-d,X.st,r.y-d,C.pos,.3)+Ln(X.sbb+2,r.y+d,X.st,r.y+d,C.neg,.3);
+      if(x.fusReq)s+=fuse(X.sbf,r.y-d,C.pos)+fuse(X.sbf+5,r.y+d,C.neg)});
+  });
+  s+=T(X.sbs,sbB-1.6,1.3,`Chave ${S.cc.chaveV} V/${S.cc.chaveA} A`,{a:'middle',c:C.mut});
+  // módulos: + entra no primeiro, − sai do último
+  L.rows.forEach((r,j)=>{const x=X.st,bh=Math.min(3.4,L.pitch*.36),yt=r.y-d-bh/2-.2;
+    s+=modBox(x,yt,5,bh)+Ln(x+5,r.y-d,x+7,r.y-d,C.ink,.2,'.5 .5')+modBox(x+7,yt,5,bh)+Ln(x+12,r.y-d,x+14,r.y-d,C.ink,.2,'.5 .5')+modBox(x+14,yt,5,bh);
+    s+=Ln(x+19,r.y-d,x+19.8,r.y-d,C.neg,.3)+Ln(x+19.8,r.y-d,x+19.8,r.y+d,C.neg,.3)+Ln(x,r.y+d,x+19.8,r.y+d,C.neg,.3);
+    s+=T(x+.2,r.y-d-bh/2-.6,1.1,'+',{c:C.pos,b:1})+T(x+21,r.y-.2,1.5,`String ${j+1}`,{b:1})+T(x+21,r.y+1.7,1.35,r.n?`${r.n} mód. · ${nf(S.cc.sec)} mm²`:'—',{c:C.mut});
+  });
+  // legenda de cores
+  const lx=ox+3,ly=oy+H-3;
+  [['Fase',C.ca],['Neutro',C.neu],['PE',C.pe],['CC +',C.pos],['CC −',C.neg]].forEach((p,i)=>{s+=Ln(lx+i*15,ly,lx+i*15+4,ly,p[1],.5)+T(lx+i*15+5,ly+.6,1.4,p[0],{c:C.mut})});
+  return s;
+}
+
+function quadro(R,S,ox,oy,W,H){
+  let s=Rc(ox,oy,W,6,{fill:C.nav})+T(ox+3,oy+4.2,2.4,'QUADRO DE DADOS TÉCNICOS',{b:1,c:'#fff',ls:.2});
+  const inv=R.inv,mod=R.mod,stat=g=>{const c=R.checks.filter(x=>x.grp===g);if(!c.length)return['—',C.mut];if(c.some(x=>x.st===false))return['NÃO ATENDE',C.red];if(c.some(x=>x.st===null))return['PENDENTE',C.mut];if(c.some(x=>x.st==='warn'))return['ATENÇÃO','#A86A00'];return['ATENDE',C.pe]};
+  const arr=R.used.map(x=>`M${x.i+1}: ${x.ns}×${x.n}`).join('  ·  ')||'—';
+  const rows=[
+    ['Módulo',mod?`${mod.fab} ${mod.modelo} · ${mod.pmax} Wp`:'—'],
+    ['Módulos / potência CC',mod?`${R.nmod} un · ${nf(R.kwp,3)} kWp`:'—'],
+    ['Inversor',inv?`${inv.fab} ${inv.modelo} · ${nf(inv.kw,2)} kW · ${inv.fases}`:'—'],
+    ['Arranjo (strings × módulos)',arr],
+    ['Relação CC/CA',ok(R.ratio)?nf(R.ratio,2):'—'],
+    ['Voc máx. corrigida',ok(R.vocMaxAll)?`${nf(R.vocMaxAll,1)} V a ${nf(R.tmin,0)} °C`:'informe Tmín'],
+    ['Conexão CA',`${R.con}${ok(R.ucon)?' · '+R.ucon+' V':''} · ${S.padrao.esquema||'—'}`],
+    ['Disjuntor do inversor',R.in?`${R.in} A · ${R.polos}P · Ib ${nf(R.ib,1)} A`:'—'],
+    ['Condutores CA',R.sec?`fase ${nf(R.sec,R.sec%1?1:0)} mm²${R.neu?' · neutro '+nf(R.neu,R.neu%1?1:0)+' mm²':''} · PE ${nf(R.pe,R.pe%1?1:0)} mm² · ${R.isol} ${R.met}`:'—'],
+    ['Condutores CC',`cabo solar ${nf(num(S.cc.sec),1).replace(',0','')} mm² · Ib ≥ 1,25×Isc = ${ok(R.icabo)?nf(R.icabo,2)+' A':'—'}`],
+    ['DPS CA',`${R.dpsCaN||'—'}× · Uc ${S.dpsca.uc} V · In ${S.dpsca.in} kA · Imax ${S.dpsca.imax} kA · ${S.dpsca.cls}`],
+    ['DPS CC',`${R.dpsCcN||'—'}× · Ucpv ${S.cc.dpsU} V · In ${S.cc.dpsIn} kA · Imax ${S.cc.dpsImax} kA`],
+    ['Chave seccionadora CC',`${S.cc.chaveV} V · ${S.cc.chaveA} A`],
+    ['Fusíveis de string',R.used.some(x=>x.fusReq)?R.used.filter(x=>x.fusReq).map(x=>`M${x.i+1}: gPV ${x.fusIn||'?'} A`).join(' · '):'não exigidos (≤ 2 strings ou corrente reversa suportada)'],
+    ['Aterramento',`${S.padrao.haste||'—'} · ${S.padrao.esquema||'—'}`],
+  ];
+  const lh=3.55;let y=oy+9.4;
+  rows.forEach((r,i)=>{if(i%2)s+=Rc(ox,y-2.55,W,lh,{fill:'#F3F5FB'});s+=T(ox+1.5,y,1.65,r[0],{b:1,c:C.nav})+T(ox+38,y,1.65,clip(r[1],78));y+=lh});
+  y+=.6;s+=Ln(ox,y-2.4,ox+W,y-2.4,C.nav,.3);
+  const grupos=['Tensão','Corrente','Potência','Proteção CC','Proteção CA','Condutores CA','Conexão CA'];
+  s+=T(ox+1.5,y+.6,1.65,'VERIFICAÇÕES',{b:1,c:C.nav});
+  grupos.forEach((g,i)=>{const [t,c]=stat(g),xx=ox+1.5+(i%4)*34,yy=y+4+Math.floor(i/4)*3.4;s+=T(xx,yy,1.5,g+':',{c:C.mut})+T(xx+15.5,yy,1.5,t,{b:1,c})});
+  // tabela de cargas
+  const ty=oy+H-12.5,cols=[['Nº',6],['Utilização',22],['Tensão (V)',15],['Potência (W)',17],['Corrente (A)',17],['#Fase (mm²)',17],['#Neutro (mm²)',18],['#Terra (mm²)',W-112]];
+  s+=Rc(ox,ty-3.6,W,3.2,{fill:C.yel})+T(ox+W/2,ty-1.3,1.7,'TABELA DE CARGAS · SISTEMA DE MICROGERAÇÃO DISTRIBUÍDA',{a:'middle',b:1,c:C.nav});
+  let xx=ox;const v=[ '1',inv?'Inversor #1':'—',ok(R.ucon)?String(R.ucon):'—',inv?nf(inv.kw*1000):'—',inv?nf(inv.ica,1):'—',R.sec?nf(R.sec,R.sec%1?1:0):'—',R.neu?nf(R.neu,R.neu%1?1:0):'—',R.pe?nf(R.pe,R.pe%1?1:0):'—'];
+  cols.forEach((c,i)=>{s+=Rc(xx,ty-.4,c[1],4,{s:C.nav,w:.2})+Rc(xx,ty+3.6,c[1],4,{s:C.nav,w:.2})+T(xx+c[1]/2,ty+2.3,1.4,c[0],{a:'middle',b:1,c:C.nav})+T(xx+c[1]/2,ty+6.3,1.6,v[i],{a:'middle'});xx+=c[1]});
+  return s;
+}
+
+function padraoDes(R,S,ox,oy,W,H){
+  let s=Rc(ox,oy,W,6,{fill:C.nav})+T(ox+3,oy+4.2,2.4,'PADRÃO DE ENTRADA',{b:1,c:'#fff',ls:.2});
+  const aer=S.padrao.rede!=='subterranea',gy=oy+H-12,px=ox+12,ptop=oy+16,mx=ox+44;
+  // solo
+  s+=Ln(ox+2,gy,ox+W-38,gy,C.ink,.35);for(let x=ox+3;x<ox+W-38;x+=2)s+=Ln(x,gy,x-1.4,gy+1.4,C.mut,.2);
+  // poste da rede
+  s+=Rc(px-1.2,ptop,2.4,gy-ptop,{s:C.ink,fill:'#E7E9F2',w:.3})+Ln(px-8,ptop+3,px+8,ptop+3,C.ink,.5);
+  [-6,0,6].forEach(d=>{s+=Rc(px+d-.6,ptop+.8,1.2,2.2,{fill:C.ink})});
+  s+=Ln(ox+2,ptop+.8,px+11,ptop+.8,C.ink,.3)+T(px,ptop-2,1.6,'REDE '+clip(S.cli.conc||'',12),{a:'middle',c:C.nav,b:1});
+  // caixa / padrão
+  const cx=mx,cy=gy-26;
+  if(aer){
+    const pt=ptop+8;s+=Rc(mx+6,pt,2,gy-pt,{s:C.ink,fill:'#E7E9F2',w:.3})+`<path d="M${f(px+1.2)} ${f(ptop+5)} Q ${f((px+mx)/2+3)} ${f(ptop+12)} ${f(mx+7)} ${f(pt+1.5)}" fill="none" stroke="${C.ink}" stroke-width=".35"/>`;
+    s+=T((px+mx)/2+3,ptop+13.5,1.4,'Ramal aéreo · '+clip(S.padrao.ramal||'',18),{a:'middle',c:C.mut});
+    s+=Ln(mx+7,cy+8,mx+7,gy,C.ink,.5);
+  }else{
+    s+=Rc(mx+2,gy-30,12,30,{s:C.ink,fill:'#EFE8DA',w:.3})+T(mx+8,gy-31,1.3,'Mureta',{a:'middle',c:C.mut});
+    s+=Ln(px+1.4,ptop+6,px+1.4,gy+5,C.ink,.45)+Ln(px+1.4,gy+5,mx+7,gy+5,C.ink,.45,'1.2 .6')+Ln(mx+7,gy+5,mx+7,cy+8,C.ink,.45);
+    s+=T((px+mx)/2+4,gy+8.5,1.4,'Ramal subterrâneo em eletroduto · '+clip(S.padrao.ramal||'',14),{a:'middle',c:C.mut});
+  }
+  s+=Rc(cx,cy,14,9,{s:C.nav,fill:'#fff',w:.4})+Rc(cx+4,cy+1.6,6,4.2,{s:C.ink,fill:'#F3F5FB',w:.2})+T(cx+7,cy+4.5,1.3,'kWh',{a:'middle',b:1})+T(cx+7,cy+8.1,1.1,'medição',{a:'middle',c:C.mut});
+  s+=Rc(cx+3.5,cy+10,7,4.6,{fill:C.yel,s:C.ink,w:.2})+T(cx+7,cy+12.1,.9,'CUIDADO',{a:'middle',b:1})+T(cx+7,cy+13.5,.75,'GERAÇÃO PRÓPRIA',{a:'middle'});
+  // haste
+  s+=Ln(cx+11,cy+9,cx+11,gy+7,C.pe,.35)+Ln(cx+10.4,gy+2,cx+11.6,gy+2,C.pe,.3)+Rc(cx+10.6,gy,0.8,7,{fill:C.pe})+T(cx+13,gy+5.5,1.3,'Haste de aterramento',{c:C.mut});
+  // legenda do padrão
+  s+=T(ox+W-36,oy+11,1.9,'PADRÃO DE ENTRADA',{b:1,c:C.nav})+T(ox+W-36,oy+14,1.7,PADTXT[S.padrao.lig]||'—')+T(ox+W-36,oy+16.8,1.7,`Disjuntor geral ${S.padrao.dg||'—'} A`)+T(ox+W-36,oy+19.6,1.7,aer?'Rede de entrada aérea':'Rede de entrada subterrânea')+T(ox+W-36,oy+22.4,1.7,S.padrao.tensao?`Sistema ${S.padrao.tensao} V`:'Tensão: informar');
+  // placa de advertência
+  const bx=ox+W-36,by=oy+30,bw=32,bh=23;
+  s+=Rc(bx,by,bw,bh,{fill:C.yel,s:C.ink,w:.6,rx:1})+Rc(bx+1.2,by+1.2,bw-2.4,bh-2.4,{s:C.ink,w:.25,rx:.6});
+  s+=Rc(bx+5,by+3,bw-10,4.2,{fill:C.ink})+T(bx+bw/2,by+6.1,2.6,'CUIDADO',{a:'middle',b:1,c:C.yel});
+  s+=T(bx+bw/2,by+11.5,2,'RISCO DE CHOQUE',{a:'middle',b:1})+T(bx+bw/2,by+14.4,2,'ELÉTRICO',{a:'middle',b:1})+T(bx+bw/2,by+18.4,2,'GERAÇÃO PRÓPRIA',{a:'middle',b:1});
+  s+=Ln(bx,by+bh+2,bx+bw,by+bh+2,C.red,.25)+T(bx+bw/2,by+bh+4.2,1.6,'25 cm',{a:'middle',c:C.red,b:1});
+  s+=Ln(bx-2,by,bx-2,by+bh,C.red,.25)+T(bx-3,by+bh/2,1.6,'18 cm',{a:'middle',c:C.red,b:1,rot:-90});
+  s+=T(bx+bw/2,by+bh+8,1.5,'Modelo de placa de advertência',{a:'middle',c:C.mut})+T(bx+bw/2,by+bh+10,1.5,'(fixada no padrão de entrada)',{a:'middle',c:C.mut});
+  return s;
+}
+
+function local(R,S,img,ox,oy,W,H){
+  let s=Rc(ox,oy,W,6,{fill:C.nav})+T(ox+3,oy+4.2,2.4,'LOCALIZAÇÃO E INFORMAÇÕES DO ENDEREÇO',{b:1,c:'#fff',ls:.2});
+  const la=num(S.coord.lat),lo=num(S.coord.lon),hasC=ok(la)&&ok(lo),u=hasC?utm(la,lo):null;
+  const mx=ox+60,my=oy+8,mw=W-61,mh=55;
+  if(img)s+=`<image href="${img}" x="${f(mx)}" y="${f(my)}" width="${f(mw)}" height="${f(mh)}" preserveAspectRatio="xMidYMid slice"/>`;
+  else s+=Rc(mx,my,mw,mh,{fill:'#EEF0F6'})+T(mx+mw/2,my+mh/2-1,1.8,'Imagem do local',{a:'middle',c:C.mut,b:1})+T(mx+mw/2,my+mh/2+1.8,1.5,'capture o mapa ou cole o print do Google Maps',{a:'middle',c:C.mut});
+  s+=Rc(mx,my,mw,mh,{s:C.nav,w:.35});
+  // norte
+  const nx=mx+mw-5,ny=my+6;s+=`<circle cx="${f(nx)}" cy="${f(ny)}" r="3.4" fill="#fff" fill-opacity=".9" stroke="${C.nav}" stroke-width=".25"/><path d="M${f(nx)} ${f(ny-2.8)} L${f(nx+1.3)} ${f(ny+1.6)} L${f(nx)} ${f(ny+.8)} Z" fill="${C.nav}"/><path d="M${f(nx)} ${f(ny-2.8)} L${f(nx-1.3)} ${f(ny+1.6)} L${f(nx)} ${f(ny+.8)} Z" fill="#fff" stroke="${C.nav}" stroke-width=".2"/>`+T(nx,ny+3.1,1.2,'N',{a:'middle',b:1,c:C.nav});
+  if(img)s+=Rc(mx+.6,my+mh-3,25,2.4,{fill:'#fff',s:'none'})+T(mx+1,my+mh-1.2,1.1,S.mapaFonte||'Imagem: Esri World Imagery',{c:C.mut});
+  // texto
+  let y=oy+11.5;const L1=(a,b)=>{s+=T(ox+1.5,y,1.55,a,{b:1,c:C.nav});y+=2.5;String(b||'—').match(/.{1,40}(\s|$)|.{1,40}/g).slice(0,3).forEach(l=>{s+=T(ox+1.5,y,1.75,l.trim());y+=2.5});y+=1};
+  L1('ENDEREÇO',[S.cli.end,S.cli.cidade].filter(Boolean).join(' · '));
+  L1('UNIDADE CONSUMIDORA',S.cli.uc);L1('TITULAR',S.cli.nome);
+  L1('COORDENADAS',hasC?`${dms(la,'N','S')}  ${dms(lo,'L','O')}`:'informar');
+  L1('CONCESSIONÁRIA',S.cli.conc);
+  // tabela de coordenadas
+  const ty=my+mh+3,rows=hasC?[['Datum','SIRGAS 2000 (elipsoide GRS80)'],['Latitude (GMS)',dms(la,'N','S')],['Latitude (GD)',la.toFixed(6).replace('.',',')],['Longitude (GMS)',dms(lo,'L','O')],['Longitude (GD)',lo.toFixed(6).replace('.',',')],['UTM E (m)',nf(u.E,2)],['UTM N (m)',nf(u.N,2)],['Fuso · MC',`${u.zone}${u.hem} · ${u.mc}°`]]:[['Coordenadas','informar no app']];
+  rows.forEach((r,i)=>{const yy=ty+i*2.95,cw=mw;if(i%2===0)s+=Rc(mx,yy-2,cw,2.95,{fill:'#F3F5FB'});s+=T(mx+1,yy,1.45,r[0],{b:1,c:C.nav})+T(mx+20,yy,1.5,r[1])});
+  return s;
+}
+
+function carimbo(R,S,imgs,ox,oy,W,H){
+  const P=S.prancha;let s=Rc(ox,oy,W,H,{fill:'#fff',s:C.nav,w:.5})+Rc(ox,oy,W,1.2,{fill:C.yel})+Ln(ox,oy+1.2,ox+W,oy+1.2,C.red,.35);
+  const y0=oy+1.2,h=H-1.2;
+  // A · logo
+  const a1=ox+56;s+=Ln(a1,y0,a1,oy+H,C.nav,.3);
+  if(imgs.logo)s+=`<image href="${imgs.logo}" x="${f(ox+3)}" y="${f(y0+2)}" width="50" height="${f(h-9)}" preserveAspectRatio="xMidYMid meet"/>`;
+  else s+=T(ox+28,y0+h/2-1,6,P.empresa||'Impakt',{a:'middle',b:1,c:C.nav})+T(ox+28,y0+h/2+3.4,2.4,P.empresaSub||'Energia Solar',{a:'middle',c:C.nav});
+  s+=Rc(ox,oy+H-5,56,5,{fill:C.nav})+T(ox+28,oy+H-1.6,1.8,`PRANCHA ${P.folha||'01/01'} · A3`,{a:'middle',b:1,c:'#fff'});
+  // B · título, revisões e RT
+  const b1=ox+168;s+=Ln(b1,y0,b1,oy+H,C.nav,.3);
+  const lab=(x,y,t)=>T(x,y,1.45,t,{b:1,c:C.nav});
+  s+=lab(a1+1.5,y0+3,'TÍTULO')+T(a1+12,y0+3.2,2.2,clip(P.titulo,58),{b:1});
+  s+=Ln(a1,y0+5,b1,y0+5,C.nav,.25);
+  const rc=[['Nº',10],['DATA',16],['VERIF.',16],['APROV.',16],['DESCRIÇÃO',b1-a1-58]];let xx=a1;
+  rc.forEach(c=>{s+=lab(xx+1,y0+7.6,c[0]);xx+=c[1];if(xx<b1)s+=Ln(xx,y0+5,xx,y0+13.5,C.nav,.2)});
+  s+=Ln(a1,y0+8.8,b1,y0+8.8,C.nav,.15);xx=a1;const rv=P.rev||{};
+  [rv.n,rv.data,rv.verif,rv.aprov,rv.desc].forEach((v,i)=>{s+=T(xx+1,y0+12,1.6,clip(v||'',i===4?34:9));xx+=rc[i][1]});
+  s+=Ln(a1,y0+13.5,b1,y0+13.5,C.nav,.25)+Rc(a1,y0+13.5,b1-a1,3.6,{fill:C.nav})+T(a1+(b1-a1)/2,y0+16.1,1.8,'RESPONSABILIDADE TÉCNICA',{a:'middle',b:1,c:'#fff',ls:.15});
+  const rt=P.rt;let ry=y0+20.2;
+  [[rt.nome,1.9,1],[rt.titulo,1.7],[rt.reg,1.7],[rt.email,1.7]].forEach(r=>{s+=T(a1+2,ry,r[1],r[0]||'',{b:r[2]});ry+=2.7});
+  {const ass=imgs.ass||SIG_RT;const sh=Math.min(h-19.5,17),sw=sh*0.906;s+=`<image href="${ass}" x="${f(b1-sw-14)}" y="${f(y0+17.6)}" width="${f(sw)}" height="${f(sh)}" preserveAspectRatio="xMidYMid meet"/>`}
+  s+=Ln(b1-34,oy+H-2.6,b1-3,oy+H-2.6,C.ink,.2)+T(b1-18.5,oy+H-.8,1.2,'Assinatura do responsável técnico',{a:'middle',c:C.mut});
+  // C · cliente
+  const c1=ox+296;s+=Ln(c1,y0,c1,oy+H,C.nav,.3);
+  const cell=(x,y,w,hh,l,v,sz=1.9,n=60)=>{s+=Ln(x,y+hh,x+w,y+hh,C.nav,.2)+lab(x+1.5,y+3,l)+T(x+1.5,y+hh-1.6,sz,clip(v||'—',n))};
+  const rh=h/4;cell(b1,y0,c1-b1,rh,'CLIENTE',S.cli.nome);cell(b1,y0+rh,c1-b1,rh,'CPF / CNPJ',S.cli.cpf);cell(b1,y0+2*rh,c1-b1,rh,'UNIDADE CONSUMIDORA',S.cli.uc);
+  s+=lab(b1+1.5,y0+3*rh+3,'ENDEREÇO')+T(b1+1.5,y0+4*rh-1.6,1.7,clip([S.cli.end,S.cli.cidade].filter(Boolean).join(' · '),76));
+  // D · aprovação, data, código
+  const d1=ox+W-34;s+=Ln(d1,y0,d1,y0+3*rh,C.nav,.3);
+  cell(c1,y0,d1-c1,rh,'APROVAÇÃO',P.aprov,1.8,40);cell(c1,y0+rh,d1-c1,rh,'VERIFICAÇÃO',P.verif,1.8,40);cell(c1,y0+2*rh,d1-c1,rh,'DESENHO',P.desenho,1.8,40);
+  cell(d1,y0,34,rh*1.5,'DATA',P.data,2);s+=lab(d1+1.5,y0+rh*1.5+3,'ESCALA')+T(d1+1.5,y0+3*rh-1.6,2,P.escala||'S/ESC');
+  // código
+  const code=(P.codigo||'').toUpperCase().replace(/\s/g,'').slice(0,14),cw=(ox+W-c1)/16;let cx=c1+1;
+  s+=lab(c1+1.5,y0+3*rh+2.8,'CÓDIGO DA PRANCHA');
+  [...code].forEach((ch,i)=>{s+=T(cx+i*cw+cw/2,oy+H-1.6,2.1,ch,{a:'middle',b:1});s+=Ln(cx+i*cw+.6,oy+H-1,cx+i*cw+cw-.6,oy+H-1,C.nav,.2)});
+  return s;
+}
+
+function prancha(S,lib,imgs){
+  const R=calc(S,lib);imgs=imgs||{};
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" width="420mm" height="297mm" font-family="${FONT}">`;
+  s+=Rc(0,0,420,297,{fill:'#fff'});
+  // moldura e referências
+  s+=Rc(8,8,404,281,{s:C.nav,w:.5})+Rc(12,12,396,273,{s:C.nav,w:.35});
+  for(let i=0;i<6;i++){const x=12+i*66;if(i)s+=Ln(x,8,x,12,C.nav,.3)+Ln(x,285,x,289,C.nav,.3);s+=T(x+33,11,2.2,String(i+1),{a:'middle',b:1,c:C.red})+T(x+33,288,2.2,String(i+1),{a:'middle',b:1,c:C.red})}
+  for(let i=0;i<4;i++){const y=12+i*68.25;if(i)s+=Ln(8,y,12,y,C.nav,.3)+Ln(408,y,412,y,C.nav,.3);const L='ABCD'[i];s+=T(10,y+34.5,2.2,L,{a:'middle',b:1,c:C.red})+T(410,y+34.5,2.2,L,{a:'middle',b:1,c:C.red})}
+  s+=`<g>${diagUni(R,S,14,14,193,134)}</g>`;
+  s+=Ln(209,14,209,148,C.nav,.25,'1 1');
+  s+=`<g>${diagTri(R,S,211,14,195,134)}</g>`;
+  s+=`<g>${quadro(R,S,14,151,140,93)}</g>`;
+  s+=`<g>${padraoDes(R,S,157,151,104,93)}</g>`;
+  s+=`<g>${local(R,S,imgs.mapa,264,151,142,93)}</g>`;
+  s+=`<g>${carimbo(R,S,imgs,12,247,396,38)}</g>`;
+  s+='</svg>';
+  return {svg:s,R};
+}
+
+G.GDU={SIG_RT,parseInvCSV,parseModCSV,detectCSV,INVS,MODS,mkInv,mkMod,calc,prancha,parseCoord,dms,utm,num,nf,esc,CON,PAD,PADTXT,TENS,conDefault,IZ,SECS,DISJ};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>(function(){
+'use strict';
+const G=window.GDU,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const nf=G.nf,esc=G.esc;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4200)}
+const agora=()=>new Date().toISOString();
+const brDT=iso=>{const d=new Date(iso);if(isNaN(d))return '—';const p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const dataURLtoBlob=u=>{const [h,b]=u.split(',');const bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream'})};
+const blobToDataURL=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b)});
+function keep(fn){const y=window.scrollY,h=document.body.offsetHeight;document.body.style.minHeight=h+'px';fn();window.scrollTo(window.scrollX,y);document.body.style.minHeight=''}
+
+/* ================= Armazenamento: banco compartilhado do artifact, ou navegador ================= */
+const ST={mode:'',db:null,assets:null,user:null,dl:null,me:null,names:{}};
+const local={
+  list(){return LS.get('gdu2-idx',[])},
+  get(id){return LS.get('gdu2-p-'+id,null)},
+  put(id,d){const ok=LS.set('gdu2-p-'+id,d);const idx=local.list().filter(x=>x!==id);idx.unshift(id);LS.set('gdu2-idx',idx);local.emit();return ok},
+  del(id){LS.del('gdu2-p-'+id);LS.set('gdu2-idx',local.list().filter(x=>x!==id));local.emit()},
+  subs:[],emit(){const L=local.list().map(id=>Object.assign({id},local.get(id)||{}));local.subs.forEach(f=>f(L))}
+};
+/* Versão web (Cloudflare Pages): mesma interface do banco do artifact, sobre a API do site, com atualização a cada 15 s */
+function webAdapters(eu){
+  const err=(m,c)=>Object.assign(new Error(m),{code:c||m});
+  async function api(url,op){const r=await fetch(url,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},op||{}));
+    if(r.status===401){location.href='/entrar';throw err('sessão expirada','not_granted')}
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw err(j.erro||('HTTP '+r.status));return j}
+  const subs=new Set(),poll=()=>subs.forEach(f=>f());
+  setInterval(()=>{if(!document.hidden)poll()},15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+  const rota=p=>{const [c,id]=p.split('/');return c==='projetos'?'/api/projetos/'+encodeURIComponent(id):'/api/docs/'+encodeURIComponent(c+'~'+id)};
+  const snap=d=>({exists:d!=null,data:()=>d});
+  function watch(url,pick,cb,onErr){let last=null;const f=async()=>{try{const j=await api(url);const v=pick(j),s=JSON.stringify(v);if(s!==last){last=s;cb(v)}}catch(e){onErr&&onErr(e)}};subs.add(f);f();return()=>subs.delete(f)}
+  const doc=p=>({
+    async get(){return snap((await api(rota(p))).dados)},
+    async set(d){await api(rota(p),{method:'PUT',body:JSON.stringify(d)});setTimeout(poll,300)},
+    async delete(){await api(rota(p),{method:'DELETE'});setTimeout(poll,300)},
+    onSnapshot(cb,onErr){return watch(rota(p),j=>j.dados,d=>cb(snap(d)),onErr)}});
+  const db={doc,collection(){return{onSnapshot(cb,onErr){return watch('/api/projetos',j=>j.projetos||[],L=>cb({docs:L.map(x=>({id:x.id,data:()=>x.dados}))}),onErr)}}}};
+  const assets={async upload(blob){const r=await fetch('/api/arquivos',{method:'POST',credentials:'same-origin',headers:{'Content-Type':blob.type||'application/octet-stream'},body:blob});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw err(j.erro||('HTTP '+r.status));return j}};
+  const user={id:async()=>eu.id,profiles:async ids=>{const o={};ids.forEach(i=>{if(eu.pessoas&&eu.pessoas[i])o[i]={name:eu.pessoas[i]}});return o}};
+  return{db,assets,user};
+}
+async function initStore(){
+  let db=null,assets=null,user=null,dl=null;
+  if(window.GDU_WEB){
+    let eu=null;try{const r=await fetch('/api/eu',{credentials:'same-origin'});if(r.status===401){location.href='/entrar';return}eu=await r.json()}catch(e){}
+    if(eu&&eu.id){({db,assets,user}=webAdapters(eu));ST.db=db;ST.assets=assets;ST.user=user;ST.me=eu.id;ST.mode='db';
+      $('#modo').textContent='Projetos salvos no servidor · '+eu.nome;$('#modo').className='modo ok';
+      const b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent='Sair';b.style.padding='6px 12px';
+      b.onclick=async()=>{if(dirty)await salvar().catch(()=>{});await fetch('/api/sair',{method:'POST',credentials:'same-origin'}).catch(()=>{});location.href='/entrar'};
+      $('#modo').after(b);return}
+    ST.mode='local';$('#modo').textContent='Servidor indisponível: projetos só neste navegador';$('#modo').className='modo';return}
+  if(window.claude&&window.claude.use){try{[db,assets,user,dl]=await Promise.all(['db','assets','user','downloads'].map(n=>window.claude.use(n).catch(()=>null)))}catch(e){}}
+  ST.dl=dl;ST.user=user;ST.assets=assets;
+  if(user){try{ST.me=await user.id()}catch(e){}}
+  if(db){ST.db=db;ST.mode='db';$('#modo').textContent='Projetos salvos no painel compartilhado';$('#modo').className='modo ok'}
+  else{ST.mode='local';$('#modo').textContent='Modo local: projetos só neste navegador';$('#modo').className='modo'}
+}
+const store={
+  onProjects(cb){if(ST.mode==='db'){return ST.db.collection('projetos').onSnapshot(s=>cb(s.docs.map(d=>Object.assign({id:d.id},d.data()))),e=>toast('Erro ao ler os projetos: '+(e&&e.message||e)))}local.subs.push(cb);local.emit()},
+  async get(id){if(ST.mode==='db'){const s=await ST.db.doc('projetos/'+id).get();return s.exists?s.data():null}return local.get(id)},
+  onProject(id,cb){if(ST.mode==='db')return ST.db.doc('projetos/'+id).onSnapshot(s=>cb(s.exists?s.data():null),()=>{});return ()=>{}},
+  async set(id,d){if(ST.mode==='db'){for(let t=0;t<3;t++){try{await ST.db.doc('projetos/'+id).set(d);return}catch(e){if(t===2||/not_granted|revoked|invalid/.test(e&&e.code||''))throw e;await new Promise(r=>setTimeout(r,700*(t+1)))}}}else if(!local.put(id,d))throw new Error('o navegador recusou gravar (espaço cheio)')},
+  async del(id){if(ST.mode==='db')await ST.db.doc('projetos/'+id).delete();else local.del(id)},
+  onDoc(path,cb){if(ST.mode==='db')return ST.db.doc(path).onSnapshot(s=>cb(s.exists?s.data():null),()=>cb(null));cb(LS.get('gdu2-'+path.replace('/','-'),null))},
+  async setDoc(path,d){if(ST.mode==='db')return ST.db.doc(path).set(d);LS.set('gdu2-'+path.replace('/','-'),d);if(path==='base/universal'){BASE=d;baseUpdated()}if(path==='base/cadastros'){CAD=d;baseUpdated()}if(path==='config/geral'){CFG=d||{};cfgUpdated()}},
+  async delDoc(path){if(ST.mode==='db')return ST.db.doc(path).delete();LS.del('gdu2-'+path.replace('/','-'));if(path==='base/universal'){BASE=null;baseUpdated()}},
+  async upload(blob){if(ST.mode==='db'&&ST.assets){const r=await ST.assets.upload(blob);return{id:r.id,url:r.url}}return{id:'',url:await blobToDataURL(blob)}},
+  async blob(ref){if(!ref||!ref.url)return null;if(ref.url.startsWith('data:'))return dataURLtoBlob(ref.url);const r=await fetch(ref.url);if(!r.ok)throw new Error('HTTP '+r.status);return r.blob()}
+};
+const isMe=id=>!!id&&id===ST.me;
+function nome(id){if(!id)return ST.mode==='local'?'você (local)':'—';if(ST.names[id])return ST.names[id];return isMe(id)?'você':'colaborador'}
+async function resolverNomes(ids){if(!ST.user||!ST.user.profiles)return;const f=[...new Set(ids)].filter(i=>i&&!(i in ST.names));if(!f.length)return;
+  try{const ps=await ST.user.profiles(f);let m=false;f.forEach(id=>{const n=ps&&ps[id]&&ps[id].name||'';ST.names[id]=n||'';if(n)m=true});if(m){renderPainel();if(P)renderHist()}}catch(e){}}
+async function salvarArquivo(fn,blob){
+  if(ST.dl){try{await ST.dl.save({filename:fn,data:blob});toast('Arquivo enviado: '+fn)}catch(e){toast(e&&e.code==='declined'?'Download cancelado.':'Não foi possível salvar ('+(e&&e.code||'erro')+').')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+
+/* ================= Base de equipamentos ================= */
+let BASE=null,CAD={invs:[],mods:[]},CFG={};
+let INVMAP=new Map(),MODMAP=new Map();
+function baseUpdated(){
+  INVMAP=new Map();MODMAP=new Map();
+  G.INVS.forEach(x=>INVMAP.set(x.id,Object.assign({orig:'Base de 07/11/2026 (embutida)'},x)));G.MODS.forEach(x=>MODMAP.set(x.id,Object.assign({orig:'Base de 07/11/2026 (embutida)'},x)));
+  if(BASE){(BASE.inv||[]).forEach(x=>INVMAP.set(x.id,Object.assign({},x,{orig:'Base Universal importada'})));(BASE.mod||[]).forEach(x=>MODMAP.set(x.id,Object.assign({},x,{orig:'Base Universal importada'})))}
+  (CAD&&CAD.invs||[]).forEach(x=>INVMAP.set(x.id,Object.assign({},x,{orig:'Cadastrado pelo datasheet'})));(CAD&&CAD.mods||[]).forEach(x=>MODMAP.set(x.id,Object.assign({},x,{orig:'Cadastrado pelo datasheet'})));
+  if(P){fillSelects();fillForm();eqInfo();render()}
+  renderBase();
+}
+const lib={inv:id=>INVMAP.get(id)||(S&&S.invSnap&&S.invSnap.id===id?S.invSnap:null),mod:id=>MODMAP.get(id)||(S&&S.modSnap&&S.modSnap.id===id?S.modSnap:null)};
+
+/* ================= Projeto ================= */
+const RT={nome:'João Vitor Maccari Brabo Castro',titulo:'Engenheiro Eletricista',reg:'CREA-SC 207721-9 · RNP 2522330144',email:'impakt.energiasolar@gmail.com'};
+function vazio(){return{exemplo:false,cli:{nome:'',cpf:'',uc:'',end:'',cidade:'',conc:''},coord:{lat:null,lon:null},padrao:{lig:'bi',dg:'',rede:'aerea',tensao:'',ramal:'',haste:'',esquema:''},
+  inv:{id:''},mod:{id:''},invSnap:null,modSnap:null,mppt:[],temp:{tmin:'',tmax:''},ca:{conexao:'',metodo:'B1',isol:'PVC',fct:1,fca:1,disj:'',sec:'',pe:''},
+  cc:{sec:4,chaveV:1200,chaveA:32,dpsU:1000,dpsIn:20,dpsImax:45},dpsca:{uc:275,in:20,imax:45,cls:'Classe II'},mapa:null,mapaFonte:'',mapaAuto:true,
+  prancha:{titulo:'Diagrama unifilar e trifilar',empresa:'Impakt',empresaSub:'Energia Solar',folha:'01/01',rev:{n:'01',data:'',verif:'',aprov:'',desc:'Emissão inicial'},rt:Object.assign({},RT),aprov:'Eng. João Brabo',verif:'',desenho:'',data:'',escala:'S/ESC',codigo:''}}}
+function exemplo(){const s=vazio();s.exemplo=true;
+  Object.assign(s.cli,{nome:'Graciela Campos de Oliveira',cpf:'704.124.061-44',uc:'547.330.051-84',end:'Rua Paulo Petri, 591 - Centro',cidade:'Itaquiraí/MS',conc:'ENERGISA'});
+  const p=G.parseCoord(`23°28'44.6"S 54°11'04.1"W`);s.coord={lat:p[0],lon:p[1]};
+  Object.assign(s.padrao,{lig:'bi',dg:50,rede:'aerea',ramal:'10 mm² EPR',haste:'Haste 16 mm × 2400 mm',esquema:'TN-C-S'});
+  s.inv.id='SIW200G M105 W1';s.mod.id='WEG WPV 610 H66MBN4 W0';s.invSnap=clone(lib.inv(s.inv.id));s.modSnap=clone(lib.mod(s.mod.id));s.mppt=[{ns:1,n:6},{ns:1,n:6},{ns:1,n:7}];s.ca.conexao='F+F';
+  Object.assign(s.prancha,{rev:{n:'01',data:'03/08/26',verif:'03/08/26',aprov:'03/08/26',desc:'Emissão inicial'},verif:'Jhony Carminati',desenho:'Lorena Acosta',data:'03/08/26',codigo:'SF26CR0310A1'});return s}
+function normaliza(s){const b=vazio();s=Object.assign(b,s||{});['cli','coord','padrao','inv','mod','temp','ca','cc','dpsca','prancha'].forEach(k=>s[k]=Object.assign(vazio()[k],s[k]||{}));
+  s.prancha.rev=Object.assign(vazio().prancha.rev,s.prancha.rev||{});s.prancha.rt=Object.assign({},RT,s.prancha.rt||{});if(!Array.isArray(s.mppt))s.mppt=[];return s}
+let P=null,PID=null,S=null,R=null,IM={mapa:'',logo:'',ass:G.SIG_RT},unsubP=null,dirty=false,saving=false,saveT=null,lastSave=0,lastEditLog=0;
+function metaDe(s,r){const inv=lib.inv(s.inv.id);return{nome:s.cli.nome||'Sem titular',uc:s.cli.uc||'',cidade:s.cli.cidade||'',codigo:s.prancha.codigo||'',
+  kwp:r&&isFinite(r.kwp)?+r.kwp.toFixed(3):0,kw:inv?inv.kw:0,inv_modelo:inv?inv.modelo:'',ok:r?!!r.ok:false,pend:r?!!r.pend:true}}
+function logAdd(acao){P.log=(P.log||[]).concat([{em:agora(),por:ST.me||null,acao}]).slice(-80)}
+async function novoProjeto(base){
+  const s=base?normaliza(clone(base)):vazio(),id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),r=G.calc(s,lib);
+  const d=Object.assign({dados:s,criado_em:agora(),criado_por:ST.me||null,atualizado_em:agora(),atualizado_por:ST.me||null,st_prancha:'rascunho',art:null,arquivos:[],log:[{em:agora(),por:ST.me||null,acao:base&&base.exemplo?'Projeto de exemplo criado':'Projeto criado'}]},metaDe(s,r));
+  try{await store.set(id,d);abrir(id,d)}catch(e){toast('Não foi possível criar o projeto: '+(e&&e.message||e)+'. Peça ao dono acesso de colaborador.')}
+}
+function marcaSujo(){dirty=true;$('#salvo').textContent='alterações não salvas';$('#salvo').className='salvo';clearTimeout(saveT);saveT=setTimeout(salvar,1200)}
+async function salvar(){
+  if(!P||saving){if(saving){clearTimeout(saveT);saveT=setTimeout(salvar,800)}return}
+  saving=true;dirty=false;
+  if(Date.now()-lastEditLog>15*60e3){logAdd('Diagrama editado');lastEditLog=Date.now()}
+  Object.assign(P,metaDe(S,R),{dados:S,atualizado_em:agora(),atualizado_por:ST.me||null});
+  try{await store.set(PID,P);lastSave=Date.now();renderHist();$('#salvo').textContent='Salvo às '+brDT(P.atualizado_em).slice(11);$('#salvo').className='salvo'}
+  catch(e){dirty=true;$('#salvo').textContent='Não salvou: '+(e&&e.code==='not_granted'?'seu acesso é só de leitura':(e&&e.message||e));$('#salvo').className='salvo err'}
+  saving=false;
+}
+async function abrir(id,d){
+  if(unsubP){unsubP();unsubP=null}
+  PID=id;P=d||await store.get(id);if(!P){toast('Projeto não encontrado.');return}
+  S=normaliza(P.dados);IM.mapa='';dirty=false;lastEditLog=0;
+  $('#eTit').textContent=(P.nome||'Projeto')+(P.uc?' · UC '+P.uc:'');$('#salvo').textContent=P.atualizado_em?'Salvo em '+brDT(P.atualizado_em):'';
+  setView('editor');setTab('dia');
+  M.z=S.coord.lat!=null?18:4;M.clat=S.coord.lat!=null?+S.coord.lat:-15.8;M.clon=S.coord.lon!=null?+S.coord.lon:-47.9;
+  fillSelects();fillForm();mpptUI();eqInfo();coordsUI();render();sched();
+  if(S.mapa&&S.mapa.url){store.blob(S.mapa).then(blobToDataURL).then(u=>{IM.mapa=u;mapPrevUI();render()}).catch(()=>toast('A imagem do local não carregou.'))}else mapPrevUI();
+  ART.reset();renderArtFiles();renderHist();
+  unsubP=store.onProject(id,doc=>{if(!doc||PID!==id)return;
+    const remoto=doc.atualizado_por&&doc.atualizado_por!==ST.me&&Date.parse(doc.atualizado_em)>lastSave+500;
+    P.art=doc.art;P.arquivos=doc.arquivos;P.log=doc.log;P.st_prancha=doc.st_prancha;renderArtFiles();renderHist();
+    if(remoto){if(dirty)toast(nome(doc.atualizado_por)+' também alterou este projeto. Ao salvar, vale a sua versão.');else{P=doc;S=normaliza(doc.dados);keep(()=>{fillSelects();fillForm();mpptUI();eqInfo();coordsUI();render()});toast('Projeto atualizado por '+nome(doc.atualizado_por)+'.')}}});
+}
+async function fechar(){if(dirty){clearTimeout(saveT);await salvar()}if(unsubP){unsubP();unsubP=null}P=null;PID=null;S=null;setView('painel')}
+
+/* ================= Vistas ================= */
+let VIEW='painel';
+function setView(v){const mud=v!==VIEW;VIEW=v;$('#vPainel').hidden=v!=='painel';$('#vEditor').hidden=v!=='editor';$('#vBase').hidden=v!=='base';
+  $('#nProj').setAttribute('aria-current',String(v!=='base'));$('#nBase').setAttribute('aria-current',String(v==='base'));if(mud)window.scrollTo(0,0);if(v==='editor')setTimeout(sched,0)}
+let TAB='dia';
+function setTab(t){TAB=t;['dia','art','his'].forEach(k=>{$('#t'+k[0].toUpperCase()+k.slice(1)).setAttribute('aria-selected',String(k===t));$('#p'+k[0].toUpperCase()+k.slice(1)).hidden=k!==t});if(t==='dia')setTimeout(sched,0)}
+$('#nProj').onclick=()=>{if(P)setView('editor');else setView('painel')};$('#nBase').onclick=()=>setView('base');
+$('#bVoltar').onclick=fechar;$('#tDia').onclick=()=>setTab('dia');$('#tArt').onclick=()=>setTab('art');$('#tHis').onclick=()=>setTab('his');
+
+/* ================= Painel ================= */
+let PROJ=[];
+function stArt(p){return !p.art||!p.art.orig?'sem':p.art.assinada?'ok':'pend'}
+function renderPainel(){
+  const q=($('#fBusca').value||'').trim().toLowerCase(),f=$('#fSt').value;
+  const L=PROJ.filter(p=>{if(q&&![p.nome,p.uc,p.cidade,p.codigo,p.inv_modelo].join(' ').toLowerCase().includes(q))return false;
+    if(f==='rascunho'&&p.st_prancha==='emitida')return false;if(f==='emitida'&&p.st_prancha!=='emitida')return false;if(f==='art-pend'&&stArt(p)!=='pend')return false;if(f==='art-ok'&&stArt(p)!=='ok')return false;return true})
+    .sort((a,b)=>String(b.atualizado_em||'').localeCompare(String(a.atualizado_em||'')));
+  resolverNomes(PROJ.map(p=>p.atualizado_por));
+  const el=$('#pList');
+  if(!PROJ.length){el.innerHTML=`<div class="vazio" style="grid-column:1/-1">${$('.assina svg').outerHTML}<b>Nenhum projeto ainda.</b><span class="hint">Crie um projeto para salvar o diagrama, emitir a prancha e anexar a ART.</span><div class="btns" style="justify-content:center"><button class="btn" type="button" data-novo>Novo projeto</button><button class="btn ghost" type="button" data-ex>Criar o exemplo Impakt (Itaquiraí/MS)</button></div></div>`;
+    el.querySelector('[data-novo]').onclick=()=>novoProjeto();el.querySelector('[data-ex]').onclick=()=>novoProjeto(exemplo());return}
+  keep(()=>{el.innerHTML=L.length?L.map(p=>{const a=stArt(p);return `<article class="pcard"><h3>${esc(p.nome||'Sem titular')}</h3>
+    <dl class="meta"><dt>UC</dt><dd>${esc(p.uc||'—')}</dd><dt>Cidade</dt><dd>${esc(p.cidade||'—')}</dd><dt>Sistema</dt><dd>${p.kwp?nf(p.kwp,2)+' kWp':'—'}${p.kw?' · '+nf(p.kw,2)+' kW':''}</dd><dt>Código</dt><dd>${esc(p.codigo||'—')}</dd><dt>Atualizado</dt><dd>${brDT(p.atualizado_em)} · ${esc(nome(p.atualizado_por))}</dd></dl>
+    <div class="pills">${p.st_prancha==='emitida'?'<span class="pill ok">Prancha emitida</span>':'<span class="pill p">Prancha em rascunho</span>'}${!p.ok?'<span class="pill no">Verificação não atende</span>':p.pend?'<span class="pill w">Verificação pendente</span>':''}${a==='ok'?'<span class="pill ok">ART assinada</span>':a==='pend'?'<span class="pill w">ART a assinar</span>':'<span class="pill p">Sem ART</span>'}</div>
+    <div class="acts"><button class="btn" type="button" data-a="${esc(p.id)}">Abrir</button><button class="btn ghost" type="button" data-d="${esc(p.id)}">Duplicar</button><span class="conf"><button class="btn ghost" type="button" data-x="${esc(p.id)}">Excluir</button></span></div></article>`}).join(''):'<p class="hint">Nenhum projeto com esses filtros.</p>'});
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>abrir(b.dataset.a));
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{const d=await store.get(b.dataset.d);if(!d)return;const s=normaliza(clone(d.dados));s.exemplo=false;s.mapa=null;s.prancha.codigo='';s.prancha.rev={n:'01',data:'',verif:'',aprov:'',desc:'Emissão inicial'};novoProjeto(s)});
+  el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const c=b.parentElement;c.innerHTML=`<span class="hint" style="margin:0">Excluir de vez?</span><button class="btn" type="button" data-sim>Excluir</button><button class="btn ghost" type="button" data-nao>Cancelar</button>`;
+    c.querySelector('[data-nao]').onclick=renderPainel;c.querySelector('[data-sim]').onclick=async()=>{try{await store.del(b.dataset.x);toast('Projeto excluído.')}catch(e){toast('Não foi possível excluir: '+(e&&e.code||e))}}});
+}
+$('#fBusca').addEventListener('input',renderPainel);$('#fSt').addEventListener('change',renderPainel);$('#bNovo').onclick=()=>novoProjeto();
+
+/* ================= Formulário do diagrama ================= */
+const getP=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setP(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){a=a[ks[i]]=a[ks[i]]||{}}a[ks[ks.length-1]]=v}
+function fillSelects(){
+  const grp=(arr,fn)=>{const m=new Map();arr.forEach(x=>{const k=fn(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)});return m};
+  const mods=[...MODMAP.values()],invs=[...INVMAP.values()];
+  let h='<option value="">Escolha o módulo</option>';
+  for(const [k,a] of grp(mods,x=>x.orig==='Cadastrado pelo datasheet'?'Cadastrado pelo datasheet':x.fab))h+=`<optgroup label="${esc(k)}">${a.map(m=>`<option value="${esc(m.id)}">${esc(m.orig==='Cadastrado pelo datasheet'?m.fab+' '+m.modelo:m.modelo)} · ${m.pmax} W</option>`).join('')}</optgroup>`;
+  if(S&&S.mod.id&&!MODMAP.has(S.mod.id)&&S.modSnap)h+=`<optgroup label="Fora da base atual"><option value="${esc(S.mod.id)}">${esc(S.mod.id)} (gravado no projeto)</option></optgroup>`;
+  $('#eMod').innerHTML=h;
+  h='<option value="">Escolha o inversor</option>';
+  for(const [k,a] of grp(invs,x=>x.orig==='Cadastrado pelo datasheet'?'Cadastrado pelo datasheet':(x.fab&&x.fab!=='WEG'?x.fab+' · ':'')+x.fam))h+=`<optgroup label="${esc(k)}">${a.map(m=>`<option value="${esc(m.id)}">${esc(m.modelo)} · ${nf(m.kw,2)} kW</option>`).join('')}</optgroup>`;
+  if(S&&S.inv.id&&!INVMAP.has(S.inv.id)&&S.invSnap)h+=`<optgroup label="Fora da base atual"><option value="${esc(S.inv.id)}">${esc(S.inv.id)} (gravado no projeto)</option></optgroup>`;
+  $('#eInv').innerHTML=h;
+}
+const arr=v=>Array.isArray(v)?v.join('/'):v==null?'—':String(v);
+function eqInfo(){
+  if(!S)return;const m=lib.mod(S.mod.id),i=lib.inv(S.inv.id),dl=a=>'<dl>'+a.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')+'</dl>';
+  const fora=(o,id)=>o&&!(INVMAP.has(id)||MODMAP.has(id))?'<p class="warn">Este equipamento não está mais na base: o projeto usa os dados gravados nele.</p>':'';
+  $('#eModInfo').innerHTML=m?`<h3>${esc(m.fab)} ${esc(m.modelo)}</h3>`+dl([['Pmax',m.pmax+' W'],['Voc',nf(m.voc,2)+' V'],['Isc',nf(m.isc,2)+' A'],['Vmp',nf(m.vmp,2)+' V'],['Imp',nf(m.imp,2)+' A'],['V máx. sistema',nf(m.vsis)+' V'],['Fusível série máx.',m.fus+' A'],['Coef. Voc',nf(m.bvoc,3)+' %/°C']])+fora(m,S.mod.id)+`<p class="src">${esc(m.orig||'')} · ${esc(m.src||'')}</p>`:'<p class="hint">Nenhum módulo escolhido.</p>';
+  $('#eInvInfo').innerHTML=i?`<h3>${esc(i.fab)} ${esc(i.modelo)}</h3>`+dl([['Potência CA',nf(i.kw,2)+' kW'],['CC máx.',i.cc!=null?nf(i.cc,2)+' kWp':'não informada'],['Vcc máx.',nf(i.vmax)+' V'],['Faixa MPPT',`${i.mmin}–${i.mmax} V`],['Partida',i.vpart!=null?i.vpart+' V':'não informada'],['MPPT',String(i.nmppt)],['Strings/MPPT',arr(i.str)],['I máx./MPPT',arr(i.imax)+' A'],['Isc máx./MPPT',i.isc!=null?arr(i.isc)+' A':'não informada'],['Saída CA',i.vca+' · '+i.fases],['I CA máx.',nf(i.ica,1)+' A']])+fora(i,S.inv.id)+`<p class="src">${i.obs?esc(i.obs)+' · ':''}${esc(i.orig||'')} · ${esc(i.src||'')}</p>`:'<p class="hint">Nenhum inversor escolhido.</p>';
+}
+function mpptUI(){
+  const inv=lib.inv(S.inv.id),box=$('#mpptBox');
+  if(!inv){box.innerHTML='<p class="hint">Escolha o inversor para montar os MPPTs.</p>';return}
+  while(S.mppt.length<inv.nmppt)S.mppt.push({ns:0,n:0});S.mppt.length=inv.nmppt;
+  box.innerHTML=S.mppt.map((m,i)=>{const mx=Array.isArray(inv.str)?inv.str[i]:inv.str;
+    return `<div class="mppt"><span class="lb">MPPT ${i+1}</span><label class="f" for="mS${i}">Strings${mx!=null?' (máx. '+mx+')':''}<input type="number" id="mS${i}" min="0" ${mx!=null?'max="'+mx+'"':''} step="1" data-k="mppt.${i}.ns" value="${m.ns}"></label><label class="f" for="mN${i}">Módulos/string<input type="number" id="mN${i}" min="0" step="1" data-k="mppt.${i}.n" value="${m.n}"></label><span class="res" id="mR${i}"></span></div>`}).join('');
+}
+function fillForm(){
+  $$('#F [data-k]').forEach(el=>{const v=getP(S,el.dataset.k);if(el.type==='radio')el.checked=String(v)===el.value;else if(el.type!=='file')el.value=v==null?'':v});
+  $('#qIn').value=S.coord.lat!=null?`${(+S.coord.lat).toFixed(6)}, ${(+S.coord.lon).toFixed(6)}`:'';
+}
+$('#F').addEventListener('input',onIn);$('#F').addEventListener('change',onIn);
+function onIn(e){const el=e.target,k=el.dataset&&el.dataset.k;if(!k||!S)return;if(el.type==='radio'&&!el.checked)return;
+  let v=el.value;if(k.startsWith('mppt.'))v=v===''?0:+v;setP(S,k,v);
+  if(k==='inv.id'){S.invSnap=v?clone(lib.inv(v)):null;S.ca.conexao='';$('#aCon').value='';mpptUI();eqInfo()}
+  if(k==='mod.id'){S.modSnap=v?clone(lib.mod(v)):null;eqInfo()}
+  marcaSujo();render()}
+
+/* ================= Mapa (tiles Esri) ================= */
+const TILE={base:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/',ref:['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/','https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/']};
+const M={z:4,clat:-15.8,clon:-47.9,lbl:LS.get('gdu-lbl',true),cache:new Map(),okN:0,drag:null};
+const cv=$('#map'),cx=cv.getContext('2d');
+const wpx=(lat,lon,z)=>{const s=256*2**z,r=lat*Math.PI/180;return[(lon+180)/360*s,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*s]};
+const wll=(x,y,z)=>{const s=256*2**z,n=Math.PI-2*Math.PI*y/s;return[180/Math.PI*Math.atan(Math.sinh(n)),x/s*360-180]};
+function tile(url){let t=M.cache.get(url);if(t)return t;const img=new Image();img.crossOrigin='anonymous';t={img,st:'load'};
+  t.p=new Promise(res=>{img.onload=()=>{t.st='ok';M.okN++;$('#mapNote').hidden=true;sched();res(t)};img.onerror=()=>{t.st='err';if(!M.okN)$('#mapNote').hidden=false;sched();res(t)}});img.src=url;M.cache.set(url,t);return t}
+const urls=(z,x,y)=>{const n=2**z,xx=((x%n)+n)%n;if(y<0||y>=n)return[];const a=[TILE.base+`${z}/${y}/${xx}`];if(M.lbl)TILE.ref.forEach(r=>a.push(r+`${z}/${y}/${xx}`));return a};
+function drawTiles(ctx,w,h,clat,clon,z){const [cX,cY]=wpx(clat,clon,z),x0=cX-w/2,y0=cY-h/2;ctx.fillStyle='#2a2d3a';ctx.fillRect(0,0,w,h);const pend=[];
+  for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+w)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+h)/256);ty++){
+    urls(z,tx,ty).forEach((u,li)=>{const t=tile(u);if(t.st==='ok')ctx.drawImage(t.img,tx*256-x0,ty*256-y0,256,256);else if(t.st==='load')pend.push(t.p);else if(li===0){ctx.strokeStyle='rgba(255,255,255,.08)';ctx.strokeRect(tx*256-x0,ty*256-y0,256,256)}})}
+  return{x0,y0,pend}}
+function pin(ctx,x,y,s=1){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-3,-9,-11,-13,-11,-21);ctx.arc(0,-21,11,Math.PI,0);ctx.bezierCurveTo(11,-13,3,-9,0,0);
+  ctx.fillStyle='#E5341B';ctx.fill();ctx.lineWidth=2.4;ctx.strokeStyle='#fff';ctx.stroke();ctx.beginPath();ctx.arc(0,-21,4.2,0,7);ctx.fillStyle='#FFE100';ctx.fill();ctx.restore()}
+let raf=0;function sched(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;drawMap()})}
+function drawMap(){if(VIEW!=='editor'||TAB!=='dia')return;const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
+  if(cv.width!==w*d||cv.height!==h*d){cv.width=w*d;cv.height=h*d}cx.setTransform(d,0,0,d,0,0);const o=drawTiles(cx,w,h,M.clat,M.clon,M.z);
+  if(S&&S.coord.lat!=null){const [px,py]=wpx(+S.coord.lat,+S.coord.lon,M.z);pin(cx,px-o.x0,py-o.y0)}
+  cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(0,h-16,128,16);cx.fillStyle='#333';cx.font='11px Arial';cx.fillText('Imagem © Esri · zoom '+M.z,4,h-4)}
+new ResizeObserver(sched).observe(cv);
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);M.drag={x:e.clientX,y:e.clientY,c:wpx(M.clat,M.clon,M.z),moved:false}});
+cv.addEventListener('pointermove',e=>{const g=M.drag;if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.abs(dx)+Math.abs(dy)>4)g.moved=true;if(!g.moved)return;const ll=wll(g.c[0]-dx,g.c[1]-dy,M.z);M.clat=ll[0];M.clon=ll[1];sched()});
+cv.addEventListener('pointerup',e=>{const g=M.drag;M.drag=null;if(!g||g.moved)return;const r=cv.getBoundingClientRect(),[cX,cY]=wpx(M.clat,M.clon,M.z);const ll=wll(cX-r.width/2+(e.clientX-r.left),cY-r.height/2+(e.clientY-r.top),M.z);setPonto(ll[0],ll[1],false)});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1:-1)},{passive:false});
+function zoom(d){M.z=Math.max(3,Math.min(20,M.z+d));sched()}
+$('#zIn').onclick=()=>zoom(1);$('#zOut').onclick=()=>zoom(-1);
+$('#zLbl').onclick=()=>{M.lbl=!M.lbl;LS.set('gdu-lbl',M.lbl);$('#zLbl').style.opacity=M.lbl?1:.5;sched()};$('#zLbl').style.opacity=M.lbl?1:.5;
+function setPonto(lat,lon,centro){S.coord={lat:+lat.toFixed(7),lon:+lon.toFixed(7)};if(centro){M.clat=lat;M.clon=lon;if(M.z<17)M.z=18}
+  $('#qIn').value=`${lat.toFixed(6)}, ${lon.toFixed(6)}`;marcaSujo();sched();coordsUI();render();if(S.mapaAuto!==false)autoCap()}
+$('#qBtn').onclick=()=>{const p=G.parseCoord($('#qIn').value);if(!p||Math.abs(p[0])>90||Math.abs(p[1])>180){toast('Não reconheci a coordenada. Use -23.479054, -54.184481, graus-minutos-segundos ou o link do Google Maps.');return}setPonto(p[0],p[1],true)};
+$('#qIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#qBtn').click()}});
+function coordsUI(){const la=S.coord.lat,lo=S.coord.lon,el=$('#coords');
+  if(la==null){el.innerHTML='<dt>Ponto</dt><dd>não marcado</dd>';$('#gmLink').href='https://www.google.com/maps';return}
+  const u=G.utm(+la,+lo);el.innerHTML=`<dt>Latitude</dt><dd>${G.dms(+la,'N','S')} · ${(+la).toFixed(6)}</dd><dt>Longitude</dt><dd>${G.dms(+lo,'L','O')} · ${(+lo).toFixed(6)}</dd><dt>UTM E</dt><dd>${nf(u.E,2)} m</dd><dt>UTM N</dt><dd>${nf(u.N,2)} m</dd><dt>Fuso</dt><dd>${u.zone}${u.hem} · MC ${u.mc}°</dd><dt>Datum</dt><dd>SIRGAS 2000</dd>`;
+  $('#gmLink').href=`https://www.google.com/maps/search/?api=1&query=${la},${lo}`}
+async function guardarMapa(url,fonte,auto){
+  IM.mapa=url;S.mapaFonte=fonte;S.mapaAuto=auto;mapPrevUI();render();
+  try{const ref=await store.upload(dataURLtoBlob(url));if(!S)return;S.mapa=ref;marcaSujo()}catch(e){toast('A imagem ficou na prancha, mas não foi salva no projeto ('+(e&&e.code||e)+').')}}
+async function capturar(manual){
+  if(!S||S.coord.lat==null){if(manual)toast('Marque o ponto antes.');return}
+  const w=1120,h=760,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  let o=drawTiles(g,w,h,+S.coord.lat,+S.coord.lon,Math.max(M.z,16));if(o.pend.length){await Promise.all(o.pend);o=drawTiles(g,w,h,+S.coord.lat,+S.coord.lon,Math.max(M.z,16))}
+  if(![...M.cache.values()].some(t=>t.st==='ok')){if(manual)toast('As imagens de satélite não carregaram aqui. Cole o print do Google Maps.');return}
+  pin(g,w/2,h/2,1.6);
+  let url;try{url=c.toDataURL('image/jpeg',.86)}catch(e){if(manual)toast('O navegador não liberou a imagem do mapa. Cole o print do Google Maps.');return}
+  await guardarMapa(url,'Imagem: Esri World Imagery',true);if(manual)toast('Vista do mapa aplicada na prancha.')}
+let capT;function autoCap(){clearTimeout(capT);capT=setTimeout(()=>capturar(false),1200)}
+$('#bCap').onclick=()=>capturar(true);
+function mapPrevUI(){$('#mapPrev').hidden=!IM.mapa;if(IM.mapa){$('#mapImg').src=IM.mapa;$('#mapSrcTxt').textContent=S&&S.mapaFonte||''}}
+function lerImg(file,max,cb){if(!file||!/^image\//.test(file.type)){toast('Escolha um arquivo de imagem.');return}const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
+  const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  cb(c.toDataURL(file.type==='image/png'?'image/png':'image/jpeg',.9))};im.src=fr.result};fr.readAsDataURL(file)}
+function usarPrint(file){lerImg(file,1600,u=>{guardarMapa(u,'Imagem: Google Maps (print)',false);toast('Print aplicado na prancha.')})}
+$('#fMapa').onchange=e=>{usarPrint(e.target.files[0]);e.target.value=''};
+const dp=$('#drop');dp.addEventListener('dragover',e=>{e.preventDefault();dp.classList.add('on')});dp.addEventListener('dragleave',()=>dp.classList.remove('on'));
+dp.addEventListener('drop',e=>{e.preventDefault();dp.classList.remove('on');usarPrint(e.dataTransfer.files[0])});
+document.addEventListener('paste',e=>{if(VIEW!=='editor'||TAB!=='dia')return;const it=[...((e.clipboardData||{}).items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();usarPrint(it.getAsFile())}});
+$('#bMapDel').onclick=()=>{IM.mapa='';S.mapa=null;S.mapaFonte='';S.mapaAuto=false;marcaSujo();mapPrevUI();render()};
+/* logo da empresa: configuração compartilhada */
+$('#fLogo').onchange=e=>{const f=e.target.files[0];e.target.value='';lerImg(f,900,async u=>{IM.logo=u;render();try{const ref=await store.upload(dataURLtoBlob(u));await store.setDoc('config/geral',Object.assign({},CFG,{logo:ref,logo_em:agora(),logo_por:ST.me||null}));toast('Logo salvo para todos os projetos.')}catch(x){toast('Logo aplicado, mas não foi salvo ('+(x&&x.code||x)+').')}})};
+$('#bLogoDel').onclick=async()=>{IM.logo='';render();try{const c=Object.assign({},CFG);delete c.logo;await store.setDoc('config/geral',c)}catch(e){}};
+function cfgUpdated(){$('#bLogoDel').hidden=!(CFG&&CFG.logo);if(CFG&&CFG.logo&&CFG.logo.url){store.blob(CFG.logo).then(blobToDataURL).then(u=>{IM.logo=u;if(P)render()}).catch(()=>{})}else{IM.logo='';if(P)render()}}
+$('#assImg').src=G.SIG_RT;
+
+/* ================= Cadastro pelo datasheet ================= */
+const CAMPOS={mod:[['fab','Fabricante','t'],['modelo','Modelo','t'],['pmax','Pmax (W)'],['voc','Voc (V)'],['isc','Isc (A)'],['vmp','Vmp (V)'],['imp','Imp (A)'],['vsis','Tensão máx. do sistema (V)'],['fus','Fusível série máx. (A)'],['bvoc','Coef. Voc (%/°C, negativo)']],
+  inv:[['fab','Fabricante','t'],['modelo','Modelo','t'],['kw','Potência CA (kW)'],['cc','Potência CC máx. (kWp)'],['vmax','Vcc máx. (V)'],['mmin','MPPT mín. (V)'],['mmax','MPPT máx. (V)'],['vpart','Tensão de partida (V)'],['nmppt','Nº de MPPT'],['str','Strings por MPPT'],['imax','I máx. por MPPT (A)'],['isc','Isc máx. por MPPT (A)'],['vca','Tensão CA nominal (V)','t'],['fases','Fases','s'],['ica','Corrente CA máx. (A)']]};
+function cadUI(){const t=document.querySelector('input[name=cadT]:checked').value;
+  $('#cadCampos').innerHTML=CAMPOS[t].map(([k,l,ty])=>ty==='s'?`<label class="f" for="cd_${k}">${l}<select id="cd_${k}"><option>monofásico</option><option>bifásico</option><option>trifásico</option></select></label>`:`<label class="f" for="cd_${k}">${l}<input type="${ty?'text':'number'}" step="any" id="cd_${k}"></label>`).join('');$('#cadMsg').textContent=''}
+$$('input[name=cadT]').forEach(r=>r.onchange=cadUI);
+$('#cadSalvar').onclick=async()=>{const t=document.querySelector('input[name=cadT]:checked').value,o={},falta=[];
+  CAMPOS[t].forEach(([k,l,ty])=>{const v=$('#cd_'+k).value.trim();if(v==='')falta.push(l);o[k]=ty?v:G.num(v)});
+  if(falta.length){$('#cadMsg').textContent='Falta: '+falta.join(', ')+'.';return}
+  const src='Datasheet informado em '+brDT(agora()).slice(0,10),c={invs:(CAD&&CAD.invs||[]).slice(),mods:(CAD&&CAD.mods||[]).slice()};
+  if(t==='mod'){const m=G.mkMod([o.fab,o.modelo,o.pmax,o.voc,o.isc,o.vmp,o.imp,o.vsis,o.fus,o.bvoc,null],src);c.mods=c.mods.filter(x=>x.id!==m.id).concat(m);S.mod.id=m.id;S.modSnap=clone(m)}
+  else{const i=G.mkInv(['Cadastrado pelo datasheet',o.modelo,o.kw,o.cc,o.vmax,o.mmin,o.mmax,o.vpart,Math.round(o.nmppt),Math.round(o.str),o.imax,o.isc,o.vca,o.fases,o.ica,''],src);i.fab=o.fab;i.id=o.fab+' '+o.modelo;c.invs=c.invs.filter(x=>x.id!==i.id).concat(i);S.inv.id=i.id;S.invSnap=clone(i);S.ca.conexao=''}
+  try{await store.setDoc('base/cadastros',c);if(ST.mode==='db'){CAD=c;baseUpdated()}mpptUI();marcaSujo();$('#cadMsg').textContent='Cadastrado para todos os projetos e selecionado.'}catch(e){$('#cadMsg').textContent='Não foi possível salvar: '+(e&&e.code||e)}};
+
+/* ================= Prancha ================= */
+let LAST=null,rq=0;function render(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;doRender()})}
+function doRender(){
+  if(!S)return;const o=G.prancha(S,lib,IM);R=o.R;LAST=o;
+  $('#sheet').innerHTML=o.svg;if(!$('#big').hidden)$('#bigSc').innerHTML=o.svg;
+  $('#kpis').innerHTML=`<div class="kpi"><b>${nf(R.kwp,2)}</b><span>kWp</span></div><div class="kpi"><b>${R.inv?nf(R.inv.kw,2):'—'}</b><span>kW CA</span></div><div class="kpi"><b>${R.nmod||0}</b><span>módulos</span></div><div class="kpi"><b>${R.ratio>0?nf(R.ratio,2):'—'}</b><span>CC/CA</span></div>`;
+  const ord={false:0,warn:1,null:2,true:3},cls=c=>c.st===true?['ok','Atende']:c.st===false?['no','Não atende']:c.st==='warn'?['w','Atenção']:['p','Pendente'];
+  const L=R.checks.slice().sort((a,b)=>ord[String(a.st)]-ord[String(b.st)]),nNo=L.filter(c=>c.st===false).length,nP=L.filter(c=>c.st===null).length;
+  $('#ckTit').textContent=nNo?`Verificações · ${nNo} não atende`:nP?`Verificações · ${nP} pendente(s)`:'Verificações · tudo atende';
+  $('#ckList').innerHTML=L.map(c=>{const [k,t]=cls(c);return `<li><span class="tag ${k}">${t}</span><span>${esc(c.txt)}${c.ref?`<small>${esc(c.ref)}</small>`:''}</span></li>`}).join('');
+  R.mp.forEach(x=>{const el=$('#mR'+x.i);if(el)el.textContent=x.ns&&x.n&&R.mod?`${x.ns*x.n} mód. · Voc ${x.vocMax>0?nf(x.vocMax,0):nf(x.vocStc,0)+' (STC)'} V · Isc ${nf(x.isc,1)} A`:''});
+  $('#caCalc').textContent=R.inv?`Calculado: disjuntor ${R.inCalc} A (Ib ${nf(R.ib,1)} A), fase ${R.secCalc?nf(R.secCalc,R.secCalc%1?1:0)+' mm²':'—'} (${R.isol} ${R.met}, ${R.cc} condutores carregados, Iz ${nf(R.iz,1)} A), PE ${R.pe?nf(R.pe,R.pe%1?1:0)+' mm²':'—'}. Preencha os campos acima só se for adotar outro valor.`:'';
+  const st=(id,s)=>{const e=$(id);e.className='st '+s[0];e.textContent=s[1]};
+  const g=gs=>{const c=R.checks.filter(x=>gs.includes(x.grp));return c.some(x=>x.st===false)?['err','revisar']:c.some(x=>x.st===null)?['pend','pendente']:c.length?['ok','ok']:['pend','pendente']};
+  st('#st1',S.coord.lat!=null?(IM.mapa?['ok','ok']:['pend','sem imagem']):['pend','marcar ponto']);
+  st('#st2',S.cli.nome&&S.cli.uc&&S.cli.end?['ok','ok']:['pend','incompleto']);
+  st('#st3',S.padrao.dg&&S.padrao.tensao&&S.padrao.esquema?['ok','ok']:['pend','incompleto']);
+  st('#st4',R.inv&&R.mod?['ok','ok']:['pend','escolher']);
+  st('#st5',g(['Arranjo','Tensão','Corrente','Potência']));st('#st6',g(['Proteção CA','Proteção CC','Condutores CA','Conexão CA']));
+  st('#st7',S.prancha.codigo&&S.prancha.data?['ok','ok']:['pend','incompleto']);
+  $('#exBox').hidden=!S.exemplo;
+}
+const nomeArq=(ext,suf)=>{const b=[suf||'Diagrama',S.cli.uc,S.cli.nome].filter(Boolean).join('_').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'_').slice(0,80);return (b||'Diagrama')+'.'+ext};
+function raster(px,svg){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*297/420);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);res(c)};im.onerror=rej;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg||LAST.svg)})}
+async function pdfBlob(svg,s0){const s=s0||S,c=await raster(4961,svg),pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});pdf.addImage(c.toDataURL('image/png'),'PNG',0,0,420,297,undefined,'FAST');
+  pdf.setProperties({title:s.prancha.titulo+' · '+(s.cli.nome||''),author:s.prancha.rt.nome,creator:'Brabo Energias · Gerador de Diagrama Unifilar'});return pdf.output('blob')}
+const busy=(b,on,t)=>{b.disabled=on;if(on){b.dataset.t=b.textContent;b.textContent=t}else b.textContent=b.dataset.t};
+$('#bSvg').onclick=()=>salvarArquivo(nomeArq('svg'),new Blob([LAST.svg],{type:'image/svg+xml'}));
+$('#bPng').onclick=async e=>{const b=e.currentTarget;busy(b,true,'Gerando…');try{const c=await raster(4961);const bl=await new Promise(r=>c.toBlob(r,'image/png'));await salvarArquivo(nomeArq('png'),bl)}catch(x){toast('Falha ao gerar a imagem.')}busy(b,false)};
+$('#bPdf').onclick=async e=>{const b=e.currentTarget;if(!window.jspdf){toast('A biblioteca de PDF não carregou. Use PNG ou SVG.');return}busy(b,true,'Gerando PDF…');try{await salvarArquivo(nomeArq('pdf'),await pdfBlob())}catch(x){toast('Falha ao gerar o PDF.')}busy(b,false)};
+/* ================= Emitir projeto: e-mail ao engenheiro (prancha + ART), cópia para a analista ================= */
+const EMAIL_ENG='jvbrabo@outlook.com';
+const nomeProj=()=>(S&&S.cli&&S.cli.nome||P&&P.nome||'').trim();
+const assunto=()=>`${(S.prancha.empresa||'').trim()||'(empresa)'} - Projeto Para Revisão - ${nomeProj()||'(projeto)'}`;
+function artEmissao(){if(ART.assinada)return{nome:ART.assinada.nome,blob:ART.assinada.blob,ok:true};if(ART.bytes)return{nome:ART.nome||'ART.pdf',blob:new Blob([ART.bytes],{type:'application/pdf'}),ok:false};return null}
+function emitUI(){
+  $('#emEng').textContent=EMAIL_ENG;$('#emAss').textContent=assunto();
+  const a=artEmissao(),nNo=R.checks.filter(c=>c.st===false).length,web=!!window.GDU_WEB&&ST.mode==='db';
+  $('#emAnx').innerHTML=`<li><span><b>Prancha A3 · rev. ${esc(S.prancha.rev.n||'—')}</b><br><span class="d">${esc(nomeArq('pdf','Prancha_rev'+(S.prancha.rev.n||'00')))} · montada agora a partir dos dados</span></span></li>`+
+    (a?`<li><span><b>${a.ok?'ART assinada':'ART sem assinatura do RT'}</b><br><span class="d">${esc(a.nome)}</span></span>${a.ok?'':'<span class="pill w">assine na aba ART</span>'}</li>`
+      :`<li><span><b>ART</b><br><span class="d">não anexada nesta sessão</span></span><button class="btn ghost" type="button" id="emIrArt">Ir para a aba ART</button></li>`);
+  const msgs=[];
+  if(!a)msgs.push(stLine('no','Falta a ART','A ART não fica guardada: anexe e assine o PDF da ART na aba ART antes de emitir.'));
+  else if(!a.ok)msgs.push(stLine('no','ART sem assinatura','A ART anexada ainda não foi assinada. Assine na aba ART; o e-mail leva a versão assinada.'));
+  if(!(S.prancha.empresa||'').trim())msgs.push(stLine('no','Falta a empresa','Preencha “Empresa” na etapa da prancha: ela entra no assunto do e-mail.'));
+  if(!nomeProj())msgs.push(stLine('no','Falta o nome do projeto','Preencha o nome do cliente/titular: ele entra no assunto do e-mail.'));
+  if(nNo)msgs.push(stLine('','Atenção',`${nNo} verificação(ões) da prancha não atende(m). O engenheiro vai revisar com isso apontado.`));
+  if(!web)msgs.push(stLine('','Só na versão web','O envio por e-mail funciona no link do gerador (Cloudflare). Aqui dá para registrar a revisão e baixar o PDF.'));
+  $('#emSt').innerHTML=msgs.join('');
+  $('#emEnv').disabled=!web||!a||!a.ok||!(S.prancha.empresa||'').trim()||!nomeProj();
+  const ir=$('#emIrArt');if(ir)ir.onclick=()=>{fecharEmit();setTab('art')};
+}
+function abrirEmit(){if(!window.jspdf){toast('A biblioteca de PDF não carregou.');return}
+  try{$('#emCc').value=LS.get('gdu-email-analista','')||''}catch(e){}emitUI();$('#emit').hidden=false;$('#emCc').focus({preventScroll:true})}
+function fecharEmit(){$('#emit').hidden=true}
+$('#bEmit').onclick=abrirEmit;$('#emX').onclick=fecharEmit;
+$('#emit').addEventListener('click',e=>{if(e.target===$('#emit'))fecharEmit()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#emit').hidden)fecharEmit()});
+function registrarRevisao(extra){P.arquivos=(P.arquivos||[]).concat([Object.assign({tipo:'prancha',nome:nomeArq('pdf','Prancha_rev'+(S.prancha.rev.n||'00')),em:agora(),por:ST.me||null,rev:S.prancha.rev.n||'',dados:clone(S)},extra||{})]);P.st_prancha='emitida'}
+$('#emSo').onclick=async e=>{const b=e.currentTarget;busy(b,true,'Gerando…');
+  try{const bl=await pdfBlob(),fn=nomeArq('pdf','Prancha_rev'+(S.prancha.rev.n||'00'));registrarRevisao();logAdd(`Prancha emitida (rev. ${S.prancha.rev.n||'—'})`);await salvar();renderHist();fecharEmit();await salvarArquivo(fn,bl)}
+  catch(x){toast('Não foi possível emitir: '+(x&&x.code||x&&x.message||x))}busy(b,false)};
+$('#emEnv').onclick=async e=>{const b=e.currentTarget,cc=$('#emCc').value.trim();
+  if(!/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]{2,}$/.test(cc)){$('#emSt').innerHTML=stLine('no','E-mail','Informe um e-mail válido para a cópia.');$('#emCc').focus();return}
+  const a=artEmissao();if(!a||!a.ok){emitUI();return}
+  LS.set('gdu-email-analista',cc);busy(b,true,'Gerando a prancha…');
+  try{const fn=nomeArq('pdf','Prancha_rev'+(S.prancha.rev.n||'00')),pr=await pdfBlob();
+    const b64=async bl=>(await blobToDataURL(bl)).split(',')[1];
+    b.textContent='Enviando…';
+    const r=await fetch('/api/emitir',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({projeto_id:PID,empresa:S.prancha.empresa,projeto:nomeProj(),para_analista:cc,mensagem:$('#emMsg').value,anexos:[{nome:fn,base64:await b64(pr)},{nome:a.nome,base64:await b64(a.blob)}]})});
+    const j=await r.json().catch(()=>({}));if(r.status===401){location.href='/entrar';return}if(!r.ok)throw new Error(j.erro||('HTTP '+r.status));
+    registrarRevisao({enviado_para:j.para,assunto:j.assunto});
+    logAdd(`Projeto enviado para revisão (rev. ${S.prancha.rev.n||'—'}, prancha + ${a.nome}) para ${(j.para||[]).join(', ')}`);await salvar();renderHist();
+    $('#emMsg').value='';fecharEmit();toast('Enviado para '+(j.para||[]).join(' e ')+'.')}
+  catch(x){$('#emSt').innerHTML=stLine('no','Não enviado',esc(x&&x.message||x))}
+  busy(b,false)};
+$('#bBig').onclick=()=>{$('#bigSc').innerHTML=LAST.svg;$('#big').hidden=false;$('#bBigX').focus({preventScroll:true})};
+$('#bBigX').onclick=()=>{$('#big').hidden=true;$('#bigSc').innerHTML=''};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#big').hidden)$('#bBigX').click()});
+$('#bExOk').onclick=()=>{S.exemplo=false;marcaSujo();render()};
+
+/* ================= Arquivos e histórico ================= */
+/* Nenhum PDF fica guardado: a prancha de cada revisão é remontada a partir dos dados registrados na emissão; a ART só vale na sessão em que foi anexada */
+function linhaArq(a,i){const t={prancha:'Prancha A3','art-orig':'ART anexada','art-assinada':'ART assinada'}[a.tipo]||a.tipo;
+  const acao=a.tipo==='prancha'&&a.dados?`<button class="btn ghost" type="button" data-f="${i}">Gerar PDF desta revisão</button>`:a.url?`<button class="btn ghost" type="button" data-f="${i}">Baixar</button>`:'<span class="hint">PDF não guardado</span>';
+  return `<li><span><b>${t}${a.rev?' · rev. '+esc(a.rev):''}</b><br><span class="d">${esc(a.nome||'')} · ${brDT(a.em)} · ${esc(nome(a.por))}${a.pagina?' · pág. '+a.pagina:''}${a.enviado_para?' · e-mail para '+esc(a.enviado_para.join(', ')):''}</span></span>${acao}</li>`}
+async function pdfRevisao(a){const s=normaliza(clone(a.dados));
+  const lb={inv:id=>(s.invSnap&&s.invSnap.id===id?s.invSnap:INVMAP.get(id))||null,mod:id=>(s.modSnap&&s.modSnap.id===id?s.modSnap:MODMAP.get(id))||null};
+  let mapa='';if(s.mapa&&s.mapa.url){mapa=S&&S.mapa&&S.mapa.url===s.mapa.url&&IM.mapa?IM.mapa:await blobToDataURL(await store.blob(s.mapa))}
+  const o=G.prancha(s,lb,Object.assign({},IM,{mapa}));return pdfBlob(o.svg,s)}
+function bindArq(el,L){el.querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{const a=L[+b.dataset.f];busy(b,true,'Gerando…');
+  try{const bl=a.tipo==='prancha'&&a.dados?await pdfRevisao(a):await store.blob(a);await salvarArquivo(a.nome||'arquivo.pdf',bl)}catch(e){toast('Não foi possível gerar: '+(e&&e.message||e))}busy(b,false)})}
+function renderHist(){if(!P)return;const A=(P.arquivos||[]).slice().reverse(),el=$('#hFiles');
+  el.innerHTML=A.length?A.map(linhaArq).join(''):'<li><span class="hint">Nenhuma emissão registrada. A prancha é montada a partir dos dados do projeto; “Emitir prancha” registra a revisão.</span></li>';bindArq(el,A);
+  const L=(P.log||[]).slice().reverse();resolverNomes(L.map(x=>x.por).concat(A.map(x=>x.por)));
+  $('#hLog').innerHTML=L.length?L.map(x=>`<li><span class="d">${brDT(x.em)}</span><span>${esc(x.acao)} · <b>${esc(nome(x.por))}</b></span></li>`).join(''):'<li><span class="hint">Sem registros.</span></li>'}
+function renderArtFiles(){if(!P)return;const A=(P.arquivos||[]).filter(a=>a.tipo!=='prancha').slice().reverse(),el=$('#artFiles');el.innerHTML=A.map(linhaArq).join('');bindArq(el,A)}
+
+/* ================= ART: anexar e assinar (padrão CREA-MS / Confea) ================= */
+const CDN={pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',worker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',lib:'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'};
+const carregados={};function script(u){return carregados[u]||(carregados[u]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('não carregou '+u));document.head.appendChild(s)}))}
+async function libsART(){await script(CDN.pdf);await script(CDN.worker);await script(CDN.lib);if(window.pdfjsLib)window.pdfjsLib.GlobalWorkerOptions.workerSrc=CDN.worker}
+const NOME_RT=['MACCARI','BRABO'];
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+const SIGR=299/330,BASEH=52;
+const ART={doc:null,bytes:null,nome:'',pages:0,page:1,found:null,pos:null,vp:null,nameOk:false,
+  reset(){this.doc=null;this.bytes=null;this.assinada=null;this.found=null;this.pos=null;$('#artCtl').hidden=true;$('#artSt').innerHTML='';$('#pdfStage').innerHTML='<p style="color:#fff;margin:20px">Anexe a ART para ver a página de assinaturas.</p>';$('#aConf').checked=false;$('#bAssinar').disabled=true}};
+function stLine(k,b,t){return `<div class="st-line ${k}"><b>${b}</b><span>${t}</span></div>`}
+$('#fArt').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){toast('Escolha o PDF da ART.');return}
+  $('#artSt').innerHTML=stLine('','Lendo','Carregando o PDF e localizando o campo de assinaturas…');
+  try{await libsART()}catch(x){$('#artSt').innerHTML=stLine('no','Sem leitor de PDF',esc(x.message)+'. Verifique a conexão e tente de novo.');return}
+  const bytes=new Uint8Array(await f.arrayBuffer());ART.bytes=bytes;ART.nome=f.name;ART.assinada=null;
+  try{await analisar()}catch(x){$('#artSt').innerHTML=stLine('no','PDF não lido','Não consegui ler este PDF ('+esc(x&&x.message||x)+').');return}
+  try{P.art=Object.assign({},P.art||{},{orig:{nome:f.name,em:agora(),por:ST.me||null},assinada:null});
+    P.arquivos=(P.arquivos||[]).concat([{tipo:'art-orig',nome:f.name,em:agora(),por:ST.me||null}]);logAdd('ART anexada ('+f.name+')');await salvar();renderArtFiles();renderHist()}
+  catch(x){toast('O registro da ART não foi salvo ('+(x&&x.code||x)+'), mas dá para assinar e baixar.')}
+};
+async function analisar(){
+  const doc=await window.pdfjsLib.getDocument({data:ART.bytes.slice()}).promise;ART.doc=doc;ART.pages=doc.numPages;
+  const pgs=[];let tudo='';
+  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),tc=await pg.getTextContent();
+    const it=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,n:norm(i.str),x:i.transform[4],y:i.transform[5],w:i.width,fs:Math.hypot(i.transform[2],i.transform[3])||i.height||8}));pgs.push(it);tudo+=' '+it.map(i=>i.n).join(' ')}
+  ART.nameOk=NOME_RT.every(k=>tudo.includes(k));
+  const temCrea=/CREA|CONFEA|RESPONSABILIDADE TECNICA/.test(tudo),ehMS=/CREA-MS|MATO GROSSO DO SUL/.test(tudo);
+  // campo "8. Assinaturas": linha com o nome do profissional logo abaixo do título da seção
+  let found=null;
+  for(let p=pgs.length;p>=1&&!found;p--){const it=pgs[p-1],head=it.filter(i=>/ASSINATURA/.test(i.n)&&!/DIGITAL/.test(i.n)).sort((a,b)=>b.y-a.y)[0];
+    const nomes=it.filter(i=>/MACCARI/.test(i.n)||/BRABO CASTRO/.test(i.n));if(!nomes.length)continue;
+    let alvo=null;if(head)alvo=nomes.filter(i=>i.y<head.y).sort((a,b)=>b.y-a.y)[0];
+    if(alvo){const lin=it.filter(i=>Math.abs(i.y-alvo.y)<1.5).sort((a,b)=>a.x-b.x);let x0=alvo.x,x1=alvo.x+alvo.w;
+      let mud=true;while(mud){mud=false;for(const i of lin){if(i.x<=x1+8&&i.x+i.w>=x0-8&&(i.x<x0||i.x+i.w>x1)){x0=Math.min(x0,i.x);x1=Math.max(x1,i.x+i.w);mud=true}}}
+      found={page:p,cx:(x0+x1)/2,y:alvo.y,fs:alvo.fs,head:true}}}
+  ART.found=found;
+  const st=[];
+  st.push(ART.nameOk?stLine('ok','Profissional','A ART está em nome de João Vitor Maccari Brabo Castro.'):stLine('no','Bloqueado','Não encontrei o nome do responsável técnico (João Vitor Maccari Brabo Castro) no PDF. A assinatura só é aplicada em ART dele. Se o PDF for uma digitalização, use o PDF emitido pelo sistema do CREA.'));
+  if(temCrea)st.push(stLine(ehMS?'ok':'',ehMS?'CREA-MS':'CREA',ehMS?'Documento do CREA-MS identificado.':'Documento de ART identificado; confira se é do CREA-MS.'));
+  st.push(found?stLine('ok','Linha do RT',`Campo 8. Assinaturas encontrado na página ${found.page}: assinatura posicionada sobre a linha do profissional. Confira na imagem.`):stLine('','Posição manual','Não localizei a linha do profissional abaixo do campo de assinaturas. Clique na página, sobre a linha do profissional, para posicionar.'));
+  $('#artSt').innerHTML=st.join('');
+  $('#aPag').innerHTML=Array.from({length:ART.pages},(_,i)=>`<option value="${i+1}">${i+1} de ${ART.pages}</option>`).join('');
+  posAuto();$('#artCtl').hidden=!ART.nameOk;$('#aConf').checked=false;$('#bAssinar').disabled=true;await desenharPag();
+}
+function posAuto(){const s=(+$('#aTam').value||100)/100,h=BASEH*s,f=ART.found;
+  if(f)ART.pos={page:f.page,cx:f.cx,by:f.y+f.fs+2-h*.22,h};else ART.pos={page:ART.pages,cx:200,by:200,h};ART.page=ART.pos.page;$('#aPag').value=String(ART.page)}
+$('#bArtAuto').onclick=()=>{posAuto();desenharPag()};
+$('#aPag').onchange=()=>{ART.page=+$('#aPag').value;ART.pos.page=ART.page;desenharPag()};
+$('#aTam').oninput=()=>{if(!ART.pos)return;const h=BASEH*(+$('#aTam').value/100),base=ART.pos.by+ART.pos.h*.22;ART.pos.h=h;ART.pos.by=base-h*.22;posBox()};
+$('#aConf').onchange=()=>{$('#bAssinar').disabled=!($('#aConf').checked&&ART.nameOk&&ART.pos)};
+async function desenharPag(){if(!ART.doc)return;const pg=await ART.doc.getPage(ART.page),box=$('#pdfBox'),esc_=Math.min(2,Math.max(1,(box.clientWidth-24)/pg.getViewport({scale:1}).width));
+  const vp=pg.getViewport({scale:esc_});ART.vp=vp;const c=document.createElement('canvas'),d=window.devicePixelRatio||1;c.width=vp.width*d;c.height=vp.height*d;c.style.width=vp.width+'px';c.style.height=vp.height+'px';
+  const st=$('#pdfStage');st.innerHTML='';st.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp,transform:d!==1?[d,0,0,d,0,0]:null}).promise;
+  const b=document.createElement('div');b.className='sigbox';b.innerHTML=`<span class="lbl">Assinatura do RT</span><img src="${G.SIG_RT}" alt="">`;st.appendChild(b);
+  c.onclick=e=>{const r=c.getBoundingClientRect(),p=vp.convertToPdfPoint(e.clientX-r.left,e.clientY-r.top);ART.pos.page=ART.page;ART.pos.cx=p[0];ART.pos.by=p[1]-ART.pos.h/2;posBox()};
+  let dr=null;b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);dr={x:e.clientX,y:e.clientY,cx:ART.pos.cx,by:ART.pos.by}};
+  b.onpointermove=e=>{if(!dr)return;ART.pos.cx=dr.cx+(e.clientX-dr.x)/vp.scale;ART.pos.by=dr.by-(e.clientY-dr.y)/vp.scale;posBox()};b.onpointerup=()=>{dr=null};
+  posBox()}
+function posBox(){const b=$('#pdfStage .sigbox'),vp=ART.vp;if(!b||!vp||!ART.pos)return;b.hidden=ART.pos.page!==ART.page;const w=ART.pos.h*SIGR,h=ART.pos.h;
+  const [x,y]=vp.convertToViewportPoint(ART.pos.cx-w/2,ART.pos.by+h);b.style.left=x+'px';b.style.top=y+'px';b.style.width=w*vp.scale+'px';b.style.height=h*vp.scale+'px'}
+$('#bAssinar').onclick=async e=>{const b=e.currentTarget;if(!ART.nameOk||!ART.bytes)return;busy(b,true,'Assinando…');
+  try{const {PDFDocument}=window.PDFLib,doc=await PDFDocument.load(ART.bytes),png=await doc.embedPng(Uint8Array.from(atob(G.SIG_RT.split(',')[1]),c=>c.charCodeAt(0)));
+    const pg=doc.getPages()[ART.pos.page-1],w=ART.pos.h*SIGR,h=ART.pos.h;pg.drawImage(png,{x:ART.pos.cx-w/2,y:ART.pos.by,width:w,height:h});
+    doc.setModificationDate(new Date());const out=await doc.save(),bl=new Blob([out],{type:'application/pdf'}),fn=(ART.nome||'ART.pdf').replace(/\.pdf$/i,'')+'_assinada.pdf';
+    {const reg={nome:fn,em:agora(),por:ST.me||null,pagina:ART.pos.page,x:+(ART.pos.cx-w/2).toFixed(1),y:+ART.pos.by.toFixed(1),w:+w.toFixed(1),h:+h.toFixed(1)};
+      P.art=Object.assign({},P.art||{},{assinada:reg});P.arquivos=(P.arquivos||[]).concat([Object.assign({tipo:'art-assinada'},reg)]);logAdd('ART assinada com a assinatura do responsável técnico (página '+ART.pos.page+')');await salvar();renderArtFiles();renderHist()}
+    ART.assinada={nome:fn,blob:bl};await salvarArquivo(fn,bl);$('#aConf').checked=false;b.disabled=true}
+  catch(x){toast('Não foi possível assinar: '+(x&&x.message||x))}busy(b,false);$('#bAssinar').disabled=!$('#aConf').checked};
+
+/* ================= Base de equipamentos (tela) ================= */
+let BV='inv',CSVP=null;
+$('#bvInv').onclick=()=>{BV='inv';renderBase()};$('#bvMod').onclick=()=>{BV='mod';renderBase()};$('#bBusca').addEventListener('input',()=>renderBase());
+function renderBase(){
+  $('#bvInv').setAttribute('aria-pressed',String(BV==='inv'));$('#bvMod').setAttribute('aria-pressed',String(BV==='mod'));
+  $('#bvInv').className='btn'+(BV==='inv'?'':' ghost');$('#bvMod').className='btn'+(BV==='mod'?'':' ghost');
+  const q=($('#bBusca').value||'').toLowerCase(),L=[...(BV==='inv'?INVMAP:MODMAP).values()].filter(x=>!q||[x.modelo,x.fab,x.fam,x.orig].join(' ').toLowerCase().includes(q));
+  $('#bTit').textContent=`Equipamentos disponíveis · ${INVMAP.size} inversores · ${MODMAP.size} módulos`;
+  $('#bHead').innerHTML=BV==='inv'?'<tr><th>Modelo</th><th>kW CA</th><th>Vcc máx.</th><th>MPPT</th><th>Fases</th><th>Origem</th></tr>':'<tr><th>Módulo</th><th>Pmax</th><th>Voc</th><th>Isc</th><th>Origem</th></tr>';
+  keep(()=>{$('#bBody').innerHTML=L.map(x=>BV==='inv'?`<tr><td><b>${esc(x.modelo)}</b><br><span class="hint">${esc(x.fab||'')} · ${esc(x.fam||'')}</span></td><td>${nf(x.kw,2)}</td><td>${nf(x.vmax)} V</td><td>${x.nmppt} · ${x.mmin}–${x.mmax} V</td><td>${esc(x.fases)}</td><td>${esc(x.orig)}</td></tr>`:`<tr><td><b>${esc(x.fab)} ${esc(x.modelo)}</b></td><td>${x.pmax} W</td><td>${nf(x.voc,2)} V</td><td>${nf(x.isc,2)} A</td><td>${esc(x.orig)}</td></tr>`).join('')});
+  const b=BASE;$('#baseInfo').innerHTML=b&&(b.inv||b.mod)?`${stLine('ok','Importada',`Base Universal importada em ${brDT(b.em)} por ${esc(nome(b.por))}: ${(b.inv||[]).length} inversores e ${(b.mod||[]).length} módulos${b.arquivos?' ('+esc(b.arquivos)+')':''}. Os modelos com o mesmo nome substituem os da base embutida.`)}${(b.skip||[]).length?`<details class="sub"><summary>${b.skip.length} item(ns) fora por falta de dado no datasheet</summary><ul>${b.skip.map(s=>`<li>${esc(s.modelo)}: ${esc(s.motivo)}</li>`).join('')}</ul></details>`:''}<div class="btns"><span class="conf"><button class="btn ghost" type="button" id="bBaseDel">Voltar só à base embutida (07/11/2026)</button></span></div>`:stLine('','Embutida','Em uso: base WEG SOLARBOX de 07/11/2026 que veio com o app. Importe os CSV da Base Universal para atualizar.');
+  const d=$('#bBaseDel');if(d)d.onclick=()=>{const c=d.parentElement;c.innerHTML='<button class="btn" type="button" data-s>Confirmar</button><button class="btn ghost" type="button" data-n>Cancelar</button>';c.querySelector('[data-n]').onclick=renderBase;c.querySelector('[data-s]').onclick=async()=>{try{await store.delDoc('base/universal');toast('Base importada removida.')}catch(e){toast('Não foi possível: '+(e&&e.code||e))}}};
+}
+$('#fCsv').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  const res={inv:null,mod:null,nomes:[]},avisos=[];
+  for(const f of fs){const t=await f.text(),k=G.detectCSV(t);if(!k){avisos.push(f.name+': cabeçalho não reconhecido');continue}const r=k==='inv'?G.parseInvCSV(t,'Base Universal'):G.parseModCSV(t,'Base Universal');res[k]=r;res.nomes.push(f.name)}
+  CSVP=res;const parte=(r,l)=>r?`${r.items.length} ${l} lidos${r.skip.length?`, ${r.skip.length} fora por falta de dado`:''}`:'';
+  $('#csvPrev').innerHTML=`<div class="prev" style="border:2px dashed var(--laranja);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px"><b>Prévia · nada foi gravado ainda</b><span>${[parte(res.inv,'inversores'),parte(res.mod,'módulos')].filter(Boolean).join(' · ')||'Nenhum arquivo válido.'}</span>${avisos.length?`<span class="hint">${esc(avisos.join(' · '))}</span>`:''}
+    ${[res.inv,res.mod].filter(Boolean).flatMap(r=>r.skip).length?`<details class="sub"><summary>Itens que ficam de fora</summary><ul>${[res.inv,res.mod].filter(Boolean).flatMap(r=>r.skip).map(s=>`<li>${esc(s.modelo)}: ${esc(s.motivo)}</li>`).join('')}</ul></details>`:''}
+    <div class="btns"><button class="btn" type="button" id="bCsvOk" ${res.inv||res.mod?'':'disabled'}>Aplicar na base</button><button class="btn ghost" type="button" id="bCsvNo">Descartar</button></div></div>`;
+  $('#bCsvNo').onclick=()=>{CSVP=null;$('#csvPrev').innerHTML=''};
+  $('#bCsvOk').onclick=async()=>{const b=Object.assign({},BASE||{});if(CSVP.inv)b.inv=CSVP.inv.items;if(CSVP.mod)b.mod=CSVP.mod.items;b.skip=[...(CSVP.inv?CSVP.inv.skip:[]),...(CSVP.mod?CSVP.mod.skip:[])];
+    b.em=agora();b.por=ST.me||null;b.arquivos=CSVP.nomes.join(', ');
+    try{await store.setDoc('base/universal',b);if(ST.mode==='db'){BASE=b;baseUpdated()}CSVP=null;$('#csvPrev').innerHTML='';toast('Base atualizada para todos os projetos.')}catch(x){toast('Não foi possível gravar a base: '+(x&&x.code||x))}};
+};
+
+/* ================= Início ================= */
+cadUI();baseUpdated();
+(async()=>{
+  await initStore();
+  store.onDoc('base/universal',d=>{BASE=d;baseUpdated()});
+  store.onDoc('base/cadastros',d=>{CAD=d||{invs:[],mods:[]};baseUpdated()});
+  store.onDoc('config/geral',d=>{CFG=d||{};cfgUpdated()});
+  let primeira=true;
+  const t=setTimeout(()=>{if(primeira)$('#pList').innerHTML='<p class="hint">O painel ainda não respondeu; tente recarregar a página.</p>'},10000);
+  store.onProjects(L=>{clearTimeout(t);primeira=false;PROJ=L;renderPainel()});
+})();
+window.addEventListener('beforeunload',()=>{if(dirty)salvar()});
+})();
+</script>
+
+</body>
+</html>

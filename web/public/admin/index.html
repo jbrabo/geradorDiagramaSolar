@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Acessos do Gerador Unifilar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --laranja:#E8661C;--laranja-escuro:#C24E0E;--laranja-texto:#B4500F;--banana:#F6C33E;--creme:#F8EDC9;--marinho:#2B2F6B;
+  --sup:#FFFBF0;--sup-el:#FFFFFF;--tinta:#1E1B2E;--tinta-suave:#6B5E52;--ok:#1F7A4D;--alerta:#B3261E;--atencao:#8A5A00;
+  --borda:rgba(43,47,107,.16);--sombra:0 4px 0 rgba(43,47,107,.18);--sobre-laranja:#1E1B2E;--sobre-marinho:#FFFFFF;--campo:#FFFFFF;
+  --display:"Baloo 2","Trebuchet MS",sans-serif;--body:"Nunito","Segoe UI",Arial,sans-serif;--mono:"JetBrains Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--laranja:#F28A4A;--laranja-escuro:#E8661C;--laranja-texto:#F28A4A;--banana:#F6C33E;--creme:#24264A;--marinho:#C9CEFF;
+  --sup:#16172E;--sup-el:#1F2140;--tinta:#F8EDC9;--tinta-suave:#B9AE9C;--ok:#5FD39A;--alerta:#FF8A80;--atencao:#F6C33E;--borda:rgba(201,206,255,.18);--sombra:0 4px 0 rgba(0,0,0,.35);--sobre-marinho:#16172E;--campo:#16172E;color-scheme:dark}}
+:root[data-theme="dark"]{--laranja:#F28A4A;--laranja-escuro:#E8661C;--laranja-texto:#F28A4A;--banana:#F6C33E;--creme:#24264A;--marinho:#C9CEFF;
+  --sup:#16172E;--sup-el:#1F2140;--tinta:#F8EDC9;--tinta-suave:#B9AE9C;--ok:#5FD39A;--alerta:#FF8A80;--atencao:#F6C33E;--borda:rgba(201,206,255,.18);--sombra:0 4px 0 rgba(0,0,0,.35);--sobre-marinho:#16172E;--campo:#16172E;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}
+body{background:var(--sup);color:var(--tinta);font:16px/1.5 var(--body);font-variant-numeric:tabular-nums}
+.logo{width:170px;height:auto;flex:none}
+h1{font:800 clamp(26px,3.4vw,34px)/1.05 var(--display);color:var(--marinho);margin:0;text-wrap:balance}
+h2{font:700 21px/1.2 var(--display);color:var(--marinho);margin:0 0 10px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--tinta-suave)}
+input,select{font:500 15px var(--body);color:var(--tinta);background:var(--campo);border:1px solid var(--borda);border-radius:10px;padding:9px 11px;min-width:0}
+.btn{font:800 14px var(--body);border-radius:999px;padding:9px 18px;cursor:pointer;border:2px solid var(--laranja-escuro);background:var(--laranja);color:var(--sobre-laranja);text-decoration:none;display:inline-flex;gap:6px;align-items:center;box-shadow:var(--sombra)}
+.btn:hover{filter:brightness(.93)}.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--marinho);border-color:var(--marinho);box-shadow:none}.btn.ghost:hover{background:var(--creme)}
+.btn.sm{padding:5px 11px;font-size:12px}.btn.red{border-color:var(--alerta);color:var(--alerta);background:transparent;box-shadow:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--banana);outline-offset:2px}
+.hint{color:var(--tinta-suave);font-size:13px;margin:6px 0 0}
+.msg{color:var(--alerta);font-size:14px;min-height:1.2em;font-weight:700}.msg.ok{color:var(--ok)}
+.assina{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--body);color:var(--tinta-suave)}.assina svg{height:32px;width:auto}
+.foot{display:flex;justify-content:flex-end;border-top:1px solid var(--borda);padding-top:12px}
+
+.wrap{max-width:1300px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px solid var(--laranja);padding-bottom:14px}
+.brandrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-width:0}
+.panel{background:var(--sup-el);border:1px solid var(--borda);border-radius:16px;padding:16px;min-width:0;box-shadow:var(--sombra)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font:800 12px var(--body);white-space:nowrap;border:1px solid currentColor}
+.c-ok{color:var(--ok)}.c-bl{color:var(--alerta)}.c-vc{color:var(--atencao)}
+.novo{border:2px dashed var(--laranja);background:var(--creme);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.novo code{font:500 13px var(--mono);background:var(--sup-el);border:1px solid var(--borda);border-radius:8px;padding:8px;overflow-wrap:anywhere;display:block}
+.tbl{overflow-x:auto;border:1px solid var(--borda);border-radius:12px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:860px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--borda);text-align:left;vertical-align:top}
+th{background:var(--sup-el);font:800 11px var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--tinta-suave);position:sticky;top:0}
+td.num{text-align:right;font-family:var(--mono)}td code{font-family:var(--mono)}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.login{max-width:420px;margin:8vh auto 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tinta);color:var(--sup);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:90vw}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brandrow"><svg class="logo" role="img" aria-label="Brabo Energias" viewBox="0 0 350 120"><circle cx="60" cy="60" r="56" fill="#E8661C"/><circle cx="60" cy="60" r="38" fill="none" stroke="#F8EDC9" stroke-width="6" stroke-dasharray="4 8" stroke-linecap="round"/><line x1="20" y1="60" x2="100" y2="60" stroke="#2B2F6B" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M78 60 A18 18 0 0 0 75.6 51" fill="none" stroke="#F6C33E" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="60" x2="89" y2="35" stroke="#2B2F6B" stroke-width="9" stroke-linecap="round"/><path d="M97 28 L80 31 L92 44 Z" fill="#2B2F6B" stroke="#2B2F6B" stroke-width="4" stroke-linejoin="round"/><circle cx="60" cy="60" r="7" fill="#F6C33E" stroke="#2B2F6B" stroke-width="3"/><text x="138" y="82" font-family="Baloo 2, sans-serif" font-weight="800" font-size="58" fill="var(--marinho)">brabo</text><text x="139" y="108" font-family="Nunito, sans-serif" font-weight="800" font-size="15" letter-spacing="5.5" fill="var(--laranja-texto)">ENERGIAS</text></svg><div><h1>Acessos do Gerador Unifilar</h1><p class="hint" style="margin-top:4px">Quem pode abrir o gerador, assinar ART e emitir pranchas, e os projetos guardados.</p></div></div>
+    <div class="row"><a class="btn ghost" href="/" target="_blank" rel="noopener">Abrir o gerador</a><button class="btn ghost" type="button" id="sair" hidden>Sair do painel</button></div>
+  </header>
+
+  <section class="panel login" id="vLogin" hidden>
+    <h2>Entrar como administrador</h2>
+    <form id="fLogin" class="row" autocomplete="off" style="flex-direction:column;align-items:stretch">
+      <label for="senha">Senha do administrador<input type="password" id="senha"></label>
+      <button class="btn" type="submit" style="justify-content:center">Entrar</button>
+      <div class="msg" id="mLogin"></div>
+    </form>
+    <p class="hint">A senha é a variável ADMIN_SENHA configurada no Cloudflare (docs/IMPLANTACAO.md).</p>
+  </section>
+
+  <div id="vPainel" hidden style="display:flex;flex-direction:column;gap:16px">
+    <section class="panel">
+      <h2>Novo acesso</h2>
+      <form id="fNovo" class="row" autocomplete="off">
+        <label for="nNome" style="flex:1 1 200px">Nome de quem vai usar<input id="nNome" maxlength="80" required placeholder="ex.: Analista de projetos"></label>
+        <label for="nDesc" style="flex:2 1 260px">Descrição (opcional)<input id="nDesc" maxlength="200" placeholder="empresa, função, telefone"></label>
+        <label for="nVal" style="flex:0 1 150px">Validade em dias (vazio = sem)<input id="nVal" type="number" min="1" step="1"></label>
+        <button class="btn" type="submit">Gerar token</button>
+      </form>
+      <p class="hint">Todo acesso pode aplicar a assinatura do responsável técnico em ART e prancha. Gere tokens só para quem assina em seu nome.</p>
+      <div id="novoBox" style="margin-top:12px"></div>
+    </section>
+
+    <section class="panel">
+      <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Tokens de acesso</h2>
+        <label for="fSt" style="flex-direction:row;align-items:center;gap:8px">Mostrar<select id="fSt"><option value="">Todos</option><option value="ativo">Ativos</option><option value="bloqueado">Bloqueados</option></select></label></div>
+      <div class="tbl"><table><thead><tr><th>Nome</th><th>Descrição</th><th>Token</th><th>Situação</th><th>Criado</th><th>Validade</th><th>Último uso</th><th class="num">Entradas</th><th class="num">Projetos (última alteração)</th><th>Ações</th></tr></thead><tbody id="tTok"></tbody></table></div>
+      <p class="hint">Bloquear corta o acesso na hora, inclusive de quem já está com o gerador aberto. Trocar gera um token novo para a mesma pessoa; o link antigo para de funcionar. O token só aparece uma vez, ao gerar ou trocar.</p>
+    </section>
+
+    <section class="panel">
+      <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Projetos</h2>
+        <label for="fPr" style="flex-direction:row;align-items:center;gap:8px">Mostrar<select id="fPr"><option value="">Ativos</option><option value="lixeira">Na lixeira</option></select></label></div>
+      <div class="tbl"><table><thead><tr><th>Projeto</th><th>UC · Cidade</th><th class="num">kWp</th><th>Prancha</th><th>ART</th><th>Criado</th><th>Última alteração</th><th>Ações</th></tr></thead><tbody id="tPr"></tbody></table></div>
+      <p class="hint">Projeto excluído no gerador vai para a lixeira e pode ser restaurado aqui.</p>
+    </section>
+  </div>
+  <div class="foot"><span class="assina"><svg viewBox="0 0 220 280" aria-hidden="true"><ellipse cx="110" cy="268" rx="62" ry="8" fill="#2B2F6B" opacity=".18"/><rect x="80" y="226" width="18" height="34" rx="9" fill="#2B2F6B"/><rect x="122" y="226" width="18" height="34" rx="9" fill="#2B2F6B"/><rect x="72" y="250" width="32" height="14" rx="7" fill="#1E1B2E"/><rect x="116" y="250" width="32" height="14" rx="7" fill="#1E1B2E"/><path d="M110 14 L198 122 Q204 130 192 130 L160 130 L160 222 Q160 236 146 236 L74 236 Q60 236 60 222 L60 130 L28 130 Q16 130 22 122 Z" fill="#F6C33E" stroke="#C24E0E" stroke-width="5" stroke-linejoin="round"/><path d="M60 176 L160 176 L160 222 Q160 236 146 236 L74 236 Q60 236 60 222 Z" fill="#E8661C"/><rect x="60" y="192" width="100" height="9" fill="#F8EDC9"/><path d="M114 206 L102 222 L111 222 L105 234 L121 216 L112 216 L118 206 Z" fill="#2B2F6B"/><path d="M60 150 Q34 160 30 186" fill="none" stroke="#2B2F6B" stroke-width="12" stroke-linecap="round"/><circle cx="30" cy="190" r="10" fill="#F6C33E" stroke="#2B2F6B" stroke-width="4"/><path d="M160 150 Q190 140 196 112" fill="none" stroke="#2B2F6B" stroke-width="12" stroke-linecap="round"/><circle cx="197" cy="106" r="10" fill="#F6C33E" stroke="#2B2F6B" stroke-width="4"/><circle cx="92" cy="140" r="12" fill="#FFFFFF" stroke="#2B2F6B" stroke-width="3"/><circle cx="128" cy="140" r="12" fill="#FFFFFF" stroke="#2B2F6B" stroke-width="3"/><circle cx="95" cy="142" r="5" fill="#1E1B2E"/><circle cx="131" cy="142" r="5" fill="#1E1B2E"/><path d="M96 160 Q110 172 124 160" fill="none" stroke="#1E1B2E" stroke-width="4" stroke-linecap="round"/><path d="M70 108 Q72 66 110 64 Q148 66 150 108 Z" fill="#2B2F6B"/><rect x="58" y="104" width="104" height="12" rx="6" fill="#2B2F6B"/><rect x="104" y="68" width="12" height="38" rx="4" fill="#F8EDC9" opacity=".9"/><circle cx="110" cy="88" r="10" fill="#E8661C"/><path d="M112 81 L106 90 L111 90 L108 96 L115 87 L110 87 Z" fill="#F8EDC9"/></svg>Desenvolvido por Brabo Energias</span></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=0)=>(v==null||!isFinite(v))?'—':Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+function dt(iso){if(!iso)return '—';const d=new Date(iso);if(isNaN(d))return '—';const p=n=>String(n).padStart(2,'0');return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3500)}
+const S={tokens:[],proj:[]};
+async function api(url,op){const r=await fetch(url,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},op||{}));
+  if(r.status===401){mostrarLogin();throw new Error('não autorizado')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||('HTTP '+r.status));return j}
+function mostrarLogin(){$('#vLogin').hidden=false;$('#vPainel').hidden=true;$('#sair').hidden=true}
+function mostrarPainel(){$('#vLogin').hidden=true;$('#vPainel').hidden=false;$('#sair').hidden=false}
+
+function situacao(t){if(t.status==='bloqueado')return '<span class="chip c-bl">Bloqueado</span>';if(t.expira_em&&t.expira_em<new Date().toISOString())return '<span class="chip c-vc">Vencido</span>';return '<span class="chip c-ok">Ativo</span>'}
+function renderTokens(){
+  const f=$('#fSt').value,L=S.tokens.filter(t=>!f||t.status===f);
+  $('#tTok').innerHTML=L.map(t=>`<tr><td><b>${esc(t.nome)}</b></td><td>${esc(t.descricao||'')}</td><td><code>${esc(t.prefixo)}…</code></td><td>${situacao(t)}</td>
+    <td>${dt(t.criado_em)}</td><td>${t.expira_em?dt(t.expira_em):'sem validade'}</td><td>${dt(t.ultimo_uso)}</td><td class="num">${nf(t.n_acessos)}</td><td class="num">${nf(t.n_projetos)}</td>
+    <td><div class="acts">${t.status==='ativo'?`<button class="btn sm red" data-a="bloquear" data-id="${t.id}">Bloquear</button>`:`<button class="btn sm" data-a="liberar" data-id="${t.id}">Liberar</button>`}
+      <button class="btn sm ghost" data-a="trocar" data-id="${t.id}">Trocar token</button></div></td></tr>`).join('')||'<tr><td colspan="10">Nenhum token ainda. Gere o primeiro acima.</td></tr>';
+}
+async function carregarTokens(){const j=await api('/api/admin/tokens');S.tokens=j.tokens||[];renderTokens()}
+let confirmar=null;
+async function acao(a,id,btn){
+  if((a==='bloquear'||a==='trocar')&&confirmar!==a+id){confirmar=a+id;btn.textContent=a==='bloquear'?'Confirmar bloqueio':'Confirmar troca';setTimeout(()=>{if(confirmar===a+id){confirmar=null;renderTokens()}},5000);return}
+  confirmar=null;
+  try{const j=await api('/api/admin/tokens',{method:'PATCH',body:JSON.stringify({id,acao:a})});
+    if(a==='trocar')mostrarNovo(j,'Token trocado. O link antigo deixou de funcionar.');else toast(a==='bloquear'?'Acesso bloqueado.':'Acesso liberado.');
+    await carregarTokens()}catch(e){toast(e.message)}
+}
+function mostrarNovo(j,titulo){
+  $('#novoBox').innerHTML=`<div class="novo"><b>${esc(titulo)} Envie o link para ${esc(j.nome)}. Ele aparece só agora.</b>
+    <label>Link de acesso<code id="nLink">${esc(j.link)}</code></label><div class="row"><button class="btn sm" type="button" id="cLink">Copiar link</button><button class="btn sm ghost" type="button" id="cTok">Copiar só o token</button><button class="btn sm ghost" type="button" id="fecharNovo">Fechar</button></div>
+    <p class="hint">Quem abre o link entra direto. Se preferir, mande só o token e o endereço ${esc(location.origin)}/entrar.</p></div>`;
+  const cp=async(t)=>{try{await navigator.clipboard.writeText(t);toast('Copiado.')}catch(e){const r=document.createRange();r.selectNodeContents($('#nLink'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Selecionado: use Ctrl+C.')}};
+  $('#cLink').onclick=()=>cp(j.link);$('#cTok').onclick=()=>cp(j.token);$('#fecharNovo').onclick=()=>{$('#novoBox').innerHTML=''};
+}
+function renderProj(){
+  const lix=$('#fPr').value==='lixeira',L=S.proj.filter(p=>lix?!!p.excluido_em:!p.excluido_em);
+  const pr=p=>p.st_prancha==='emitida'?'<span class="chip c-ok">Emitida</span>':'<span class="chip c-vc">Rascunho</span>';
+  const ar=p=>p.art==='assinada'?'<span class="chip c-ok">Assinada</span>':p.art==='pendente'?'<span class="chip c-vc">Pendente</span>':'—';
+  $('#tPr').innerHTML=L.map(p=>`<tr><td><b>${esc(p.nome||'(sem nome)')}</b></td><td>${esc(p.uc||'—')}<br><span class="hint">${esc(p.cidade||'')}</span></td><td class="num">${nf(p.kwp,2)}</td><td>${pr(p)}</td><td>${ar(p)}</td>
+    <td>${dt(p.criado_em)}<br><span class="hint">${esc(p.criado_nome||'')}</span></td><td>${dt(lix?p.excluido_em:p.atualizado_em)}<br><span class="hint">${esc((lix?p.excluido_nome:p.atualizado_nome)||'')}${lix?' · excluiu':''}</span></td>
+    <td>${lix?`<button class="btn sm" data-r="${esc(p.id)}">Restaurar</button>`:''}</td></tr>`).join('')||`<tr><td colspan="8">${lix?'Lixeira vazia.':'Nenhum projeto ainda.'}</td></tr>`;
+}
+async function carregarProj(){const j=await api('/api/admin/projetos');S.proj=j.projetos||[];renderProj()}
+
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();$('#mLogin').textContent='';
+  try{const r=await fetch('/api/admin/entrar',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({senha:$('#senha').value})});
+    const j=await r.json().catch(()=>({}));if(!r.ok){$('#mLogin').textContent=j.erro||'Não foi possível entrar.';return}
+    $('#senha').value='';await iniciar()}catch(x){$('#mLogin').textContent='Sem conexão com o servidor.'}});
+$('#sair').onclick=async()=>{await fetch('/api/admin/sair',{method:'POST',credentials:'same-origin'});mostrarLogin()};
+$('#fNovo').addEventListener('submit',async e=>{e.preventDefault();
+  try{const j=await api('/api/admin/tokens',{method:'POST',body:JSON.stringify({nome:$('#nNome').value,descricao:$('#nDesc').value,validade_dias:$('#nVal').value})});
+    mostrarNovo(j,'Token gerado.');$('#fNovo').reset();await carregarTokens()}catch(x){toast(x.message)}});
+$('#tTok').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b)acao(b.dataset.a,Number(b.dataset.id),b)});
+$('#tPr').addEventListener('click',async e=>{const b=e.target.closest('button[data-r]');if(!b)return;try{await api('/api/admin/projetos',{method:'PATCH',body:JSON.stringify({id:b.dataset.r,acao:'restaurar'})});toast('Projeto restaurado.');await carregarProj()}catch(x){toast(x.message)}});
+$('#fSt').addEventListener('change',renderTokens);$('#fPr').addEventListener('change',renderProj);
+async function iniciar(){try{await carregarTokens();mostrarPainel();await carregarProj()}catch(e){if(e.message!=='não autorizado')toast(e.message)}}
+iniciar();
+})();
+</script>
+</body>
+</html>

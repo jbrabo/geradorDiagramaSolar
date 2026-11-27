@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Entrar · Gerador de Diagrama Unifilar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --laranja:#E8661C;--laranja-escuro:#C24E0E;--laranja-texto:#B4500F;--banana:#F6C33E;--creme:#F8EDC9;--marinho:#2B2F6B;
+  --sup:#FFFBF0;--sup-el:#FFFFFF;--tinta:#1E1B2E;--tinta-suave:#6B5E52;--ok:#1F7A4D;--alerta:#B3261E;--atencao:#8A5A00;
+  --borda:rgba(43,47,107,.16);--sombra:0 4px 0 rgba(43,47,107,.18);--sobre-laranja:#1E1B2E;--sobre-marinho:#FFFFFF;--campo:#FFFFFF;
+  --display:"Baloo 2","Trebuchet MS",sans-serif;--body:"Nunito","Segoe UI",Arial,sans-serif;--mono:"JetBrains Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--laranja:#F28A4A;--laranja-escuro:#E8661C;--laranja-texto:#F28A4A;--banana:#F6C33E;--creme:#24264A;--marinho:#C9CEFF;
+  --sup:#16172E;--sup-el:#1F2140;--tinta:#F8EDC9;--tinta-suave:#B9AE9C;--ok:#5FD39A;--alerta:#FF8A80;--atencao:#F6C33E;--borda:rgba(201,206,255,.18);--sombra:0 4px 0 rgba(0,0,0,.35);--sobre-marinho:#16172E;--campo:#16172E;color-scheme:dark}}
+:root[data-theme="dark"]{--laranja:#F28A4A;--laranja-escuro:#E8661C;--laranja-texto:#F28A4A;--banana:#F6C33E;--creme:#24264A;--marinho:#C9CEFF;
+  --sup:#16172E;--sup-el:#1F2140;--tinta:#F8EDC9;--tinta-suave:#B9AE9C;--ok:#5FD39A;--alerta:#FF8A80;--atencao:#F6C33E;--borda:rgba(201,206,255,.18);--sombra:0 4px 0 rgba(0,0,0,.35);--sobre-marinho:#16172E;--campo:#16172E;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}
+body{background:var(--sup);color:var(--tinta);font:16px/1.5 var(--body);font-variant-numeric:tabular-nums}
+.logo{width:170px;height:auto;flex:none}
+h1{font:800 clamp(26px,3.4vw,34px)/1.05 var(--display);color:var(--marinho);margin:0;text-wrap:balance}
+h2{font:700 21px/1.2 var(--display);color:var(--marinho);margin:0 0 10px}
+label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--tinta-suave)}
+input,select{font:500 15px var(--body);color:var(--tinta);background:var(--campo);border:1px solid var(--borda);border-radius:10px;padding:9px 11px;min-width:0}
+.btn{font:800 14px var(--body);border-radius:999px;padding:9px 18px;cursor:pointer;border:2px solid var(--laranja-escuro);background:var(--laranja);color:var(--sobre-laranja);text-decoration:none;display:inline-flex;gap:6px;align-items:center;box-shadow:var(--sombra)}
+.btn:hover{filter:brightness(.93)}.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--marinho);border-color:var(--marinho);box-shadow:none}.btn.ghost:hover{background:var(--creme)}
+.btn.sm{padding:5px 11px;font-size:12px}.btn.red{border-color:var(--alerta);color:var(--alerta);background:transparent;box-shadow:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--banana);outline-offset:2px}
+.hint{color:var(--tinta-suave);font-size:13px;margin:6px 0 0}
+.msg{color:var(--alerta);font-size:14px;min-height:1.2em;font-weight:700}.msg.ok{color:var(--ok)}
+.assina{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--body);color:var(--tinta-suave)}.assina svg{height:32px;width:auto}
+.foot{display:flex;justify-content:flex-end;border-top:1px solid var(--borda);padding-top:12px}
+
+body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{background:var(--sup-el);border:1px solid var(--borda);border-top:6px solid var(--laranja);border-radius:24px;box-shadow:var(--sombra);padding:28px;width:100%;max-width:450px;display:flex;flex-direction:column;gap:14px}
+.card p{margin:0;color:var(--tinta-suave);font-size:14px}
+input{font-family:var(--mono);font-size:14px}
+.card .btn{justify-content:center}
+</style>
+</head>
+<body>
+<form class="card" id="f" autocomplete="off">
+  <svg class="logo" role="img" aria-label="Brabo Energias" viewBox="0 0 350 120"><circle cx="60" cy="60" r="56" fill="#E8661C"/><circle cx="60" cy="60" r="38" fill="none" stroke="#F8EDC9" stroke-width="6" stroke-dasharray="4 8" stroke-linecap="round"/><line x1="20" y1="60" x2="100" y2="60" stroke="#2B2F6B" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M78 60 A18 18 0 0 0 75.6 51" fill="none" stroke="#F6C33E" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="60" x2="89" y2="35" stroke="#2B2F6B" stroke-width="9" stroke-linecap="round"/><path d="M97 28 L80 31 L92 44 Z" fill="#2B2F6B" stroke="#2B2F6B" stroke-width="4" stroke-linejoin="round"/><circle cx="60" cy="60" r="7" fill="#F6C33E" stroke="#2B2F6B" stroke-width="3"/><text x="138" y="82" font-family="Baloo 2, sans-serif" font-weight="800" font-size="58" fill="var(--marinho)">brabo</text><text x="139" y="108" font-family="Nunito, sans-serif" font-weight="800" font-size="15" letter-spacing="5.5" fill="var(--laranja-texto)">ENERGIAS</text></svg>
+  <div><p style="margin:0 0 4px;font:800 11px var(--body);letter-spacing:.14em;color:var(--laranja-texto)">BRABO ENERGIAS · ENGENHARIA</p><h1>Gerador de Diagrama Unifilar</h1></div>
+  <p>Projetos, pranchas A3 e ART assinada pelo responsável técnico. Acesso restrito: use o link ou o token que você recebeu.</p>
+  <label for="t">Token de acesso<input id="t" name="t" type="password" spellcheck="false" placeholder="gdu_…"></label>
+  <button class="btn" type="submit" id="b">Entrar</button>
+  <div class="msg" id="m" role="status"></div>
+  <div class="foot"><span class="assina"><svg viewBox="0 0 220 280" aria-hidden="true"><ellipse cx="110" cy="268" rx="62" ry="8" fill="#2B2F6B" opacity=".18"/><rect x="80" y="226" width="18" height="34" rx="9" fill="#2B2F6B"/><rect x="122" y="226" width="18" height="34" rx="9" fill="#2B2F6B"/><rect x="72" y="250" width="32" height="14" rx="7" fill="#1E1B2E"/><rect x="116" y="250" width="32" height="14" rx="7" fill="#1E1B2E"/><path d="M110 14 L198 122 Q204 130 192 130 L160 130 L160 222 Q160 236 146 236 L74 236 Q60 236 60 222 L60 130 L28 130 Q16 130 22 122 Z" fill="#F6C33E" stroke="#C24E0E" stroke-width="5" stroke-linejoin="round"/><path d="M60 176 L160 176 L160 222 Q160 236 146 236 L74 236 Q60 236 60 222 Z" fill="#E8661C"/><rect x="60" y="192" width="100" height="9" fill="#F8EDC9"/><path d="M114 206 L102 222 L111 222 L105 234 L121 216 L112 216 L118 206 Z" fill="#2B2F6B"/><path d="M60 150 Q34 160 30 186" fill="none" stroke="#2B2F6B" stroke-width="12" stroke-linecap="round"/><circle cx="30" cy="190" r="10" fill="#F6C33E" stroke="#2B2F6B" stroke-width="4"/><path d="M160 150 Q190 140 196 112" fill="none" stroke="#2B2F6B" stroke-width="12" stroke-linecap="round"/><circle cx="197" cy="106" r="10" fill="#F6C33E" stroke="#2B2F6B" stroke-width="4"/><circle cx="92" cy="140" r="12" fill="#FFFFFF" stroke="#2B2F6B" stroke-width="3"/><circle cx="128" cy="140" r="12" fill="#FFFFFF" stroke="#2B2F6B" stroke-width="3"/><circle cx="95" cy="142" r="5" fill="#1E1B2E"/><circle cx="131" cy="142" r="5" fill="#1E1B2E"/><path d="M96 160 Q110 172 124 160" fill="none" stroke="#1E1B2E" stroke-width="4" stroke-linecap="round"/><path d="M70 108 Q72 66 110 64 Q148 66 150 108 Z" fill="#2B2F6B"/><rect x="58" y="104" width="104" height="12" rx="6" fill="#2B2F6B"/><rect x="104" y="68" width="12" height="38" rx="4" fill="#F8EDC9" opacity=".9"/><circle cx="110" cy="88" r="10" fill="#E8661C"/><path d="M112 81 L106 90 L111 90 L108 96 L115 87 L110 87 Z" fill="#F8EDC9"/></svg>Desenvolvido por Brabo Energias</span></div>
+</form>
+<script>
+(function(){
+  const f=document.getElementById('f'),t=document.getElementById('t'),b=document.getElementById('b'),m=document.getElementById('m');
+  async function entrar(tok){
+    b.disabled=true;m.className='msg';m.textContent='Conferindo…';
+    try{const r=await fetch('/api/entrar',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({token:tok})});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok){m.className='msg ok';m.textContent='Acesso liberado para '+(j.nome||'você')+'. Abrindo o gerador…';location.replace('/');return}
+      m.textContent=j.erro||'Não foi possível entrar.';
+    }catch(e){m.textContent='Sem conexão com o servidor. Tente de novo.'}
+    b.disabled=false;
+  }
+  // link de acesso: /entrar#t=TOKEN (o trecho depois de # não vai ao servidor nem aos registros)
+  function doLink(){const h=new URLSearchParams(location.hash.slice(1)).get('t');
+    if(h){history.replaceState(null,'',location.pathname);t.value=h;entrar(h)}}
+  doLink();window.addEventListener('hashchange',doLink);
+  f.addEventListener('submit',e=>{e.preventDefault();const v=t.value.trim();if(v)entrar(v);else m.textContent='Informe o token.'});
+})();
+</script>
+</body>
+</html>
